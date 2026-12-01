@@ -1,0 +1,74 @@
+
+name: Sync SeaTable Parts
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SeaTable API
+        run: pip install seatable-api
+
+      - name: Download data from SeaTable
+        env:
+          SEATABLE_API_TOKEN: ${{ secrets.SEATABLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          from seatable_api import Base
+
+          token = os.environ["SEATABLE_API_TOKEN"]
+          base = Base(token, "https://cloud.seatable.io")
+          base.auth()
+
+          rows = base.list_rows("Parts")
+
+          parts = []
+          for row in rows:
+              parts.append({
+                  "Part Number": row.get("Part Number", ""),
+                  "Part Name": row.get("Part Name", ""),
+                  "Sort Order": row.get("Sort Order", 0)
+              })
+
+          parts.sort(key=lambda x: (
+              x["Sort Order"] is None,
+              x["Sort Order"] or 0
+          ))
+
+          with open("parts.json", "w", encoding="utf-8") as f:
+              json.dump(parts, f, ensure_ascii=False, indent=2)
+
+          print(f"Synced {len(parts)} parts")
+          PY
+
+      - name: Save updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add parts.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update parts from SeaTable"
+            git push
+          fi
