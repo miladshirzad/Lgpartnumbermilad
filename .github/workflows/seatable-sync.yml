@@ -64,13 +64,54 @@ jobs:
 
           # دریافت قطعات
           part_rows = get_all_rows("Parts")
+
+          # گزارش تشخیصی ستون‌ها
+          print("========== PARTS DEBUG ==========")
+
+          all_keys = sorted({
+              key
+              for row in part_rows
+              for key in row.keys()
+          })
+
+          print("ALL COLUMN NAMES:")
+          for key in all_keys:
+              print(repr(key))
+
+          price_keys = [
+              key for key in all_keys
+              if "price" in str(key).lower()
+              or "قیمت" in str(key)
+          ]
+
+          print("PRICE COLUMN CANDIDATES:", price_keys)
+
+          print("SAMPLE PRICE VALUES:")
+          for row in part_rows:
+              if any(key in row for key in price_keys):
+                  print({
+                      key: row.get(key)
+                      for key in price_keys
+                  })
+                  break
+
+          print("=================================")
+
+          # ساخت اطلاعات قطعات
           parts = []
 
           for row in part_rows:
               part_number = row.get("Part Number")
               part_name = row.get("Part Name")
-              price = row.get("قیمت")
               sort_order = row.get("Sort Order")
+
+              price = ""
+
+              for key in price_keys:
+                  value = row.get(key)
+                  if value is not None and str(value).strip():
+                      price = value
+                      break
 
               if not part_number and not part_name:
                   continue
@@ -78,7 +119,7 @@ jobs:
               parts.append({
                   "Part Number": part_number or "",
                   "Part Name": part_name or "",
-                  "قیمت": price if price is not None else "",
+                  "قیمت": price,
                   "Sort Order": sort_order
               })
 
@@ -109,18 +150,15 @@ jobs:
                   "Date": date or ""
               })
 
-          # ذخیره فایل قطعات
           with open("parts.json", "w", encoding="utf-8") as f:
               json.dump(parts, f, ensure_ascii=False, indent=2)
 
-          # ذخیره فایل خبرها
           with open("news.json", "w", encoding="utf-8") as f:
               json.dump(news, f, ensure_ascii=False, indent=2)
 
           print(f"Parts published: {len(parts)}")
           print(f"News published: {len(news)}")
-          print("Persian Price column included")
-
+          print("Sync completed.")
           PY
 
       - name: Save updated data
