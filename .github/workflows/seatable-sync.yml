@@ -1,5 +1,5 @@
 
-name: Sync SeaTable Parts
+name: Sync SeaTable Parts and News
 
 on:
   schedule:
@@ -40,29 +40,37 @@ jobs:
           base = Base(token, "https://cloud.seatable.io")
           base.auth()
 
-          all_rows = []
-          start = 0
+          def get_all_rows(table_name):
+              all_rows = []
+              start = 0
 
-          while True:
-              batch = base.list_rows("Parts", start=start, limit=1000)
+              while True:
+                  batch = base.list_rows(
+                      table_name,
+                      start=start,
+                      limit=1000
+                  )
 
-              if not batch:
-                  break
+                  if not batch:
+                      break
 
-              all_rows.extend(batch)
-              start += len(batch)
+                  all_rows.extend(batch)
+                  start += len(batch)
 
-              if len(batch) < 1000:
-                  break
+                  if len(batch) < 1000:
+                      break
 
+              return all_rows
+
+          # دریافت قطعات
+          part_rows = get_all_rows("Parts")
           parts = []
 
-          for row in all_rows:
+          for row in part_rows:
               part_number = row.get("Part Number")
               part_name = row.get("Part Name")
               sort_order = row.get("Sort Order")
 
-              # حذف فقط ردیف‌هایی که هر دو فیلد اصلی خالی هستند
               if not part_number and not part_name:
                   continue
 
@@ -81,22 +89,46 @@ jobs:
 
           parts.sort(key=sort_key)
 
+          # دریافت خبرها
+          news_rows = get_all_rows("News")
+          news = []
+
+          for row in news_rows:
+              title = row.get("Title")
+              description = row.get("Description")
+              date = row.get("Date")
+
+              if not title and not description:
+                  continue
+
+              news.append({
+                  "Title": title or "",
+                  "Description": description or "",
+                  "Date": date or ""
+              })
+
+          # ذخیره فایل قطعات
           with open("parts.json", "w", encoding="utf-8") as f:
               json.dump(parts, f, ensure_ascii=False, indent=2)
 
-          print(f"Total SeaTable rows: {len(all_rows)}")
-          print(f"Published parts: {len(parts)}")
+          # ذخیره فایل خبرها
+          with open("news.json", "w", encoding="utf-8") as f:
+              json.dump(news, f, ensure_ascii=False, indent=2)
+
+          print(f"Parts published: {len(parts)}")
+          print(f"News published: {len(news)}")
           PY
 
       - name: Save updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add parts.json
+
+          git add parts.json news.json
 
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "Update parts from SeaTable"
+            git commit -m "Update parts and news from SeaTable"
             git push
           fi
