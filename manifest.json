@@ -1,11 +1,10 @@
-{
+8{
   "name": "LG Parts",
   "short_name": "LG Parts",
   "description": "LG Parts Number and News",
   "start_url": "/Lgpartnumbermilad/",
   "scope": "/Lgpartnumbermilad/",
   "display": "standalone",
-  "orientation": "portrait",
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#202124",
