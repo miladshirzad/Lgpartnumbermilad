@@ -1,0 +1,23 @@
+{
+  "name": "LG Parts",
+  "short_name": "LG Parts",
+  "description": "LG Parts Number and News",
+  "start_url": "/Lgpartnumbermilad/",
+  "scope": "/Lgpartnumbermilad/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#202124",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
