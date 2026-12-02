@@ -9,60 +9,183 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;padding:18px;background:#f4f5f7;color:#222;
+  margin:0;
+  padding:18px;
+  background:#f4f5f7;
+  color:#222;
   font-family:Tahoma,Arial,sans-serif
 }
+
 main{
-  max-width:760px;margin:6px auto;background:#fff;
-  border-radius:14px;overflow:hidden;
+  max-width:760px;
+  margin:6px auto;
+  background:#fff;
+  border-radius:14px;
+  overflow:hidden;
   box-shadow:0 4px 20px #0000000d
 }
-h1{font-size:20px;margin:0;padding:20px;text-align:center}
-.table-wrap{width:100%;overflow-x:auto}
-table{
-  width:100%;border-collapse:collapse;
-  table-layout:fixed;direction:rtl
-}
-th{
-  background:#e8c45b;color:#222;font-size:16px;
-  padding:13px 5px;border:1px solid #d5b44e;
+
+h1{
+  font-size:20px;
+  margin:0;
+  padding:20px;
   text-align:center
 }
-td{
-  padding:10px 5px;border:1px solid #dedede;
-  font-size:15px;vertical-align:middle
+
+.table-wrap{
+  width:100%;
+  overflow-x:auto
 }
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  direction:rtl
+}
+
+th{
+  background:#e8c45b;
+  color:#222;
+  font-size:16px;
+  padding:13px 5px;
+  border:1px solid #d5b44e;
+  text-align:center
+}
+
+td{
+  padding:10px 5px;
+  border:1px solid #dedede;
+  font-size:15px;
+  vertical-align:middle
+}
+
 th:nth-child(1),td:nth-child(1){width:46%}
 th:nth-child(2),td:nth-child(2){width:15%}
 th:nth-child(3),td:nth-child(3){width:39%}
-.code-column{text-align:center;direction:ltr}
+
+.code-column{
+  text-align:center;
+  direction:ltr
+}
+
 .code{
-  display:block;width:100%;font-family:Arial,sans-serif;
-  font-size:12px;font-weight:700;white-space:nowrap;
-  overflow:hidden;text-align:center;direction:ltr;
+  display:block;
+  width:100%;
+  font-family:Arial,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-align:center;
+  direction:ltr;
   letter-spacing:-.25px
 }
+
 .copy-column{text-align:center}
+
 .copy{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:42px;min-width:42px;height:32px;border:0;
-  border-radius:7px;background:#f0e2b7;font-size:12px;
-  white-space:nowrap;cursor:pointer;color:#342a10;padding:0
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  min-width:42px;
+  height:32px;
+  border:0;
+  border-radius:7px;
+  background:#f0e2b7;
+  font-size:12px;
+  white-space:nowrap;
+  cursor:pointer;
+  color:#342a10;
+  padding:0
 }
+
 .copy:active{opacity:.8}
 .copy.done{background:#d9efdf;color:#155724}
+
 .name-column{
-  text-align:right;overflow-wrap:anywhere;line-height:1.55
+  text-align:right;
+  overflow-wrap:anywhere;
+  line-height:1.55
 }
-.status{padding:18px;text-align:center;color:#555;font-size:14px}
+
+.status{
+  padding:18px;
+  text-align:center;
+  color:#555;
+  font-size:14px
+}
+
 .status.error{color:#a12622}
+
+/* News section */
+
 .news-panel{
-  margin:18px 14px 16px;padding:15px 16px;
-  border:1px solid #eadcae;border-radius:10px;
-  background:#fffdf6;text-align:right;font-size:17px;
-  font-weight:700;color:#333
+  margin:18px 14px 16px;
+  padding:15px 16px;
+  border:1px solid #eadcae;
+  border-radius:10px;
+  background:#fffdf6;
+  text-align:right;
+  color:#333
 }
+
+.news-heading{
+  font-size:17px;
+  font-weight:700;
+  margin:0 0 14px;
+  padding-bottom:10px;
+  border-bottom:1px solid #eadcae
+}
+
+.news-item{
+  padding:12px 0;
+  border-bottom:1px solid #eee5cf
+}
+
+.news-item:last-child{
+  border-bottom:0;
+  padding-bottom:0
+}
+
+.news-title{
+  font-size:15px;
+  font-weight:700;
+  line-height:1.8;
+  margin-bottom:6px;
+  overflow-wrap:anywhere
+}
+
+.news-description{
+  font-size:13px;
+  font-weight:400;
+  line-height:1.9;
+  color:#555;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere
+}
+
+.news-date{
+  display:block;
+  margin-top:7px;
+  font-size:11px;
+  color:#888;
+  direction:ltr;
+  text-align:right
+}
+
+.news-status{
+  font-size:13px;
+  color:#777;
+  font-weight:400;
+  padding:8px 0
+}
+
+.news-status.error{color:#a12622}
+
 @media(max-width:480px){
   body{padding:8px}
   main{margin:6px auto;border-radius:10px}
@@ -71,13 +194,17 @@ th:nth-child(3),td:nth-child(3){width:39%}
   td{font-size:13px;padding:9px 3px}
   .code{font-size:11px;letter-spacing:-.35px}
   .copy{width:38px;min-width:38px;height:30px;font-size:11px}
-  .news-panel{margin:14px 8px;padding:13px;font-size:16px}
+  .news-panel{margin:14px 8px;padding:13px}
+  .news-heading{font-size:16px}
+  .news-title{font-size:14px}
+  .news-description{font-size:12px}
 }
 </style>
 </head>
 
 <body>
 <main>
+
   <h1>فهرست قطعات</h1>
 
   <div class="table-wrap">
@@ -89,21 +216,30 @@ th:nth-child(3),td:nth-child(3){width:39%}
           <th>نام قطعه</th>
         </tr>
       </thead>
+
       <tbody id="parts-body">
         <tr>
-          <td class="status" colspan="3">در حال دریافت فهرست قطعات…</td>
+          <td class="status" colspan="3">
+            در حال دریافت فهرست قطعات…
+          </td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <section class="news-panel" aria-label="اخبار مهم">
-    اخبار مهم
+    <h2 class="news-heading">اخبار مهم</h2>
+
+    <div id="news-list">
+      <div class="news-status">در حال دریافت خبرها…</div>
+    </div>
   </section>
+
 </main>
 
 <script>
 const tbody = document.getElementById('parts-body');
+const newsList = document.getElementById('news-list');
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -114,6 +250,8 @@ function escapeHtml(value) {
     "'": '&#39;'
   })[char]);
 }
+
+/* Load parts */
 
 async function loadParts() {
   try {
@@ -153,11 +291,13 @@ async function loadParts() {
           <td class="code-column">
             <span class="code" dir="ltr">${escapeHtml(code)}</span>
           </td>
+
           <td class="copy-column">
             <button class="copy" type="button"
               data-copy="${escapeHtml(code)}"
               aria-label="کپی ${escapeHtml(code)}">کپی</button>
           </td>
+
           <td class="name-column">${escapeHtml(name)}</td>
         </tr>
       `;
@@ -165,10 +305,77 @@ async function loadParts() {
 
   } catch (error) {
     console.error('Loading parts failed:', error);
+
     tbody.innerHTML =
       '<tr><td class="status error" colspan="3">دریافت اطلاعات ناموفق بود. فایل parts.json را بررسی کنید.</td></tr>';
   }
 }
+
+/* Load news */
+
+async function loadNews() {
+  try {
+    const response = await fetch(
+      './news.json?update=' + Date.now(),
+      {cache: 'no-store'}
+    );
+
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+
+    const news = await response.json();
+
+    if (!Array.isArray(news)) {
+      throw new Error('ساختار فایل خبرها معتبر نیست');
+    }
+
+    const validNews = news.filter(item =>
+      String(item['Title'] ?? '').trim() ||
+      String(item['Description'] ?? '').trim()
+    );
+
+    if (validNews.length === 0) {
+      newsList.innerHTML =
+        '<div class="news-status">در حال حاضر خبری ثبت نشده است.</div>';
+      return;
+    }
+
+    validNews.sort((a, b) =>
+      String(b['Date'] ?? '').localeCompare(String(a['Date'] ?? ''))
+    );
+
+    newsList.innerHTML = validNews.map(item => {
+      const title = String(item['Title'] ?? '').trim();
+      const description = String(item['Description'] ?? '').trim();
+      const date = String(item['Date'] ?? '').trim();
+
+      return `
+        <article class="news-item">
+          ${title ? `
+            <div class="news-title">${escapeHtml(title)}</div>
+          ` : ''}
+
+          ${description ? `
+            <div class="news-description">${escapeHtml(description)}</div>
+          ` : ''}
+
+          ${date ? `
+            <time class="news-date">${escapeHtml(date)}</time>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+
+  } catch (error) {
+    console.error('Loading news failed:', error);
+
+    newsList.innerHTML =
+      '<div class="news-status error">دریافت خبرها ناموفق بود. فایل news.json را بررسی کنید.</div>';
+  }
+}
+
+/* Copy button */
 
 tbody.addEventListener('click', async event => {
   const button = event.target.closest('.copy');
@@ -183,6 +390,7 @@ tbody.addEventListener('click', async event => {
     input.value = value;
     input.style.position = 'fixed';
     input.style.opacity = '0';
+
     document.body.appendChild(input);
     input.select();
     document.execCommand('copy');
@@ -198,7 +406,11 @@ tbody.addEventListener('click', async event => {
   }, 1400);
 });
 
+/* Start */
+
 loadParts();
+loadNews();
 </script>
+
 </body>
 </html>
