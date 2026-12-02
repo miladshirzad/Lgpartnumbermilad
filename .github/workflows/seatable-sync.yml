@@ -1,5 +1,5 @@
 
-name: Sync SeaTable Parts and News
+name: Sync SeaTable Parts, News and Users
 
 on:
   schedule:
@@ -14,38 +14,54 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # دریافت فایل‌های مخزن گیت‌هاب
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # نصب پایتون
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # نصب کتابخانه SeaTable
       - name: Install SeaTable API
         run: pip install seatable-api
 
+      # دریافت اطلاعات قطعات، اخبار و کاربران
       - name: Download data from SeaTable
         env:
           SEATABLE_API_TOKEN: ${{ secrets.SEATABLE_API_TOKEN }}
+          SEATABLE_USERS_TOKEN: ${{ secrets.SEATABLE_USERS_TOKEN }}
         run: |
           python - <<'PY'
           import os
           import json
           from seatable_api import Base
 
-          token = os.environ["SEATABLE_API_TOKEN"]
-          base = Base(token, "https://cloud.seatable.io")
+          # اتصال به دیتابیس قطعات و اخبار
+          base = Base(
+              os.environ["SEATABLE_API_TOKEN"],
+              "https://cloud.seatable.io"
+          )
           base.auth()
 
-          def get_all_rows(table_name):
+          # اتصال جداگانه به دیتابیس کاربران
+          users_base = Base(
+              os.environ["SEATABLE_USERS_TOKEN"],
+              "https://cloud.seatable.io"
+          )
+          users_base.auth()
+
+          # تابع دریافت تمام ردیف‌های یک جدول
+          def get_all_rows(connection, table_name):
               all_rows = []
               start = 0
 
               while True:
-                  batch = base.list_rows(
+                  batch = connection.list_rows(
                       table_name,
                       start=start,
                       limit=1000
@@ -62,11 +78,11 @@ jobs:
 
               return all_rows
 
-          # دریافت قطعات
-          part_rows = get_all_rows("Parts")
+          # -------------------------------
+          # بخش اول: دریافت قطعات
+          # -------------------------------
 
-          # گزارش تشخیصی ستون‌ها
-          print("========== PARTS DEBUG ==========")
+          part_rows = get_all_rows(base, "Parts")
 
           all_keys = sorted({
               key
@@ -74,30 +90,12 @@ jobs:
               for key in row.keys()
           })
 
-          print("ALL COLUMN NAMES:")
-          for key in all_keys:
-              print(repr(key))
-
           price_keys = [
               key for key in all_keys
               if "price" in str(key).lower()
               or "قیمت" in str(key)
           ]
 
-          print("PRICE COLUMN CANDIDATES:", price_keys)
-
-          print("SAMPLE PRICE VALUES:")
-          for row in part_rows:
-              if any(key in row for key in price_keys):
-                  print({
-                      key: row.get(key)
-                      for key in price_keys
-                  })
-                  break
-
-          print("=================================")
-
-          # ساخت اطلاعات قطعات
           parts = []
 
           for row in part_rows:
@@ -132,8 +130,11 @@ jobs:
 
           parts.sort(key=sort_key)
 
-          # دریافت خبرها
-          news_rows = get_all_rows("News")
+          # -------------------------------
+          # بخش دوم: دریافت اخبار
+          # -------------------------------
+
+          news_rows = get_all_rows(base, "News")
           news = []
 
           for row in news_rows:
@@ -150,27 +151,65 @@ jobs:
                   "Date": date or ""
               })
 
+          # -------------------------------
+          # بخش سوم: دریافت کاربران
+          # -------------------------------
+
+          user_rows = get_all_rows(
+              users_base,
+              "LG_Parts_Users_Test_2"
+          )
+
+          users = []
+
+          for row in user_rows:
+              user_id = row.get("User ID")
+              password = row.get("Password")
+              active = row.get("Active")
+
+              # فقط کاربران دارای اطلاعات و فعال
+              if user_id is None or password is None:
+                  continue
+
+              if str(active).strip() != "1":
+                  continue
+
+              users.append({
+                  "User ID": str(user_id).strip(),
+                  "Password": str(password).strip(),
+                  "Active": "1"
+              })
+
+          # -------------------------------
+          # بخش چهارم: ساخت فایل‌های JSON
+          # -------------------------------
+
           with open("parts.json", "w", encoding="utf-8") as f:
               json.dump(parts, f, ensure_ascii=False, indent=2)
 
           with open("news.json", "w", encoding="utf-8") as f:
               json.dump(news, f, ensure_ascii=False, indent=2)
 
-          print(f"Parts published: {len(parts)}")
-          print(f"News published: {len(news)}")
-          print("Sync completed.")
+          with open("users.json", "w", encoding="utf-8") as f:
+              json.dump(users, f, ensure_ascii=False, indent=2)
+
+          print("Parts published:", len(parts))
+          print("News published:", len(news))
+          print("Active users published:", len(users))
+          print("Sync completed successfully.")
           PY
 
+      # ذخیره تغییرات در گیت‌هاب
       - name: Save updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add parts.json news.json
+          git add parts.json news.json users.json
 
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "Update parts and news from SeaTable"
+            git commit -m "Update parts news and users from SeaTable"
             git push
           fi
