@@ -69,6 +69,7 @@ jobs:
           for row in part_rows:
               part_number = row.get("Part Number")
               part_name = row.get("Part Name")
+              price = row.get("قیمت")
               sort_order = row.get("Sort Order")
 
               if not part_number and not part_name:
@@ -77,6 +78,7 @@ jobs:
               parts.append({
                   "Part Number": part_number or "",
                   "Part Name": part_name or "",
+                  "قیمت": price if price is not None else "",
                   "Sort Order": sort_order
               })
 
@@ -117,6 +119,8 @@ jobs:
 
           print(f"Parts published: {len(parts)}")
           print(f"News published: {len(news)}")
+          print("Persian Price column included")
+
           PY
 
       - name: Save updated data
