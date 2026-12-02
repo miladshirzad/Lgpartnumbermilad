@@ -1,197 +1,336 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f5f7">
+
 <title>LG Parts</title>
 
 <link rel="manifest" href="./manifest.json">
 
 <style>
 *{box-sizing:border-box}
+
 body{
-  margin:0;padding:18px;background:#f4f5f7;color:#222;
-  font-family:Tahoma,Arial,sans-serif
+  margin:0;
+  padding:18px;
+  background:#f4f5f7;
+  color:#222;
+  font-family:Tahoma,Arial,sans-serif;
 }
+
 main{
-  max-width:760px;margin:6px auto;background:#fff;
-  border-radius:14px;overflow:hidden;
-  box-shadow:0 4px 20px #0000000d
+  max-width:850px;
+  margin:6px auto;
+  background:#fff;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 4px 20px #0000000d;
 }
-h1{font-size:20px;margin:0;padding:20px;text-align:center}
-.install-area{text-align:center;padding:0 12px 14px}
+
+h1{
+  font-size:20px;
+  margin:0;
+  padding:20px;
+  text-align:center;
+}
+
+.install-area{
+  text-align:center;
+  padding:0 12px 14px;
+}
+
 .install-btn{
-  display:none;border:0;border-radius:9px;
-  padding:11px 24px;background:#c92332;color:white;
-  font-size:15px;font-weight:bold;cursor:pointer
+  display:none;
+  border:0;
+  border-radius:9px;
+  padding:11px 24px;
+  background:#c92332;
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
 }
-.install-btn:active{opacity:.8}
-.table-wrap{width:100%;overflow-x:auto}
+
+.table-wrap{
+  width:100%;
+  overflow-x:auto;
+}
+
 table{
-  width:100%;border-collapse:collapse;
-  table-layout:fixed;direction:rtl
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  direction:rtl;
 }
+
 th{
-  background:#e8c45b;color:#222;font-size:16px;
-  padding:13px 5px;border:1px solid #d5b44e;
-  text-align:center
+  background:#e8c45b;
+  color:#222;
+  font-size:15px;
+  padding:13px 4px;
+  border:1px solid #d5b44e;
+  text-align:center;
 }
+
 td{
-  padding:10px 5px;border:1px solid #dedede;
-  font-size:15px;vertical-align:middle
+  padding:10px 4px;
+  border:1px solid #dedede;
+  font-size:14px;
+  vertical-align:middle;
 }
-th:nth-child(1),td:nth-child(1){width:46%}
-th:nth-child(2),td:nth-child(2){width:15%}
-th:nth-child(3),td:nth-child(3){width:39%}
-.code-column{text-align:center;direction:ltr}
+
+th:nth-child(1),td:nth-child(1){width:32%}
+th:nth-child(2),td:nth-child(2){width:13%}
+th:nth-child(3),td:nth-child(3){width:35%}
+th:nth-child(4),td:nth-child(4){width:20%}
+
+.code-column{
+  text-align:center;
+  direction:ltr;
+}
+
 .code{
-  display:block;width:100%;font-family:Arial,sans-serif;
-  font-size:12px;font-weight:700;white-space:nowrap;
-  overflow:hidden;text-align:center;direction:ltr;
-  letter-spacing:-.25px
+  display:block;
+  width:100%;
+  font-family:Arial,sans-serif;
+  font-size:12px;
+  font-weight:bold;
+  white-space:nowrap;
+  overflow:hidden;
+  text-align:center;
+  direction:ltr;
 }
+
 .copy-column{text-align:center}
+
 .copy{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:42px;min-width:42px;height:32px;border:0;
-  border-radius:7px;background:#f0e2b7;font-size:12px;
-  white-space:nowrap;cursor:pointer;color:#342a10;padding:0
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  min-width:38px;
+  height:31px;
+  border:0;
+  border-radius:7px;
+  background:#f0e2b7;
+  font-size:12px;
+  cursor:pointer;
+  color:#342a10;
+  padding:0;
 }
-.copy:active{opacity:.8}
-.copy.done{background:#d9efdf;color:#155724}
+
+.copy.done{
+  background:#d9efdf;
+  color:#155724;
+}
+
 .name-column{
-  text-align:right;overflow-wrap:anywhere;line-height:1.55
+  text-align:right;
+  overflow-wrap:anywhere;
+  line-height:1.55;
 }
-.status{padding:18px;text-align:center;color:#555;font-size:14px}
+
+.price-column{
+  text-align:center;
+  direction:rtl;
+  font-size:13px;
+  font-weight:bold;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.status{
+  padding:18px;
+  text-align:center;
+  color:#555;
+  font-size:14px;
+}
+
 .status.error{color:#a12622}
+
 .news-panel{
-  margin:18px 14px 16px;padding:15px 16px;
-  border:1px solid #eadcae;border-radius:10px;
-  background:#fffdf6;text-align:right;font-size:17px;
-  font-weight:700;color:#333
+  margin:18px 14px 16px;
+  padding:15px 16px;
+  border:1px solid #eadcae;
+  border-radius:10px;
+  background:#fffdf6;
+  text-align:right;
+  color:#333;
 }
+
+.news-heading{
+  font-size:17px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+
+.news-item{
+  padding:11px 0;
+  border-top:1px solid #eee4c9;
+}
+
+.news-title{
+  font-weight:bold;
+  font-size:14px;
+  margin-bottom:7px;
+}
+
+.news-description{
+  font-size:13px;
+  line-height:1.8;
+  font-weight:normal;
+  white-space:pre-wrap;
+}
+
+.news-date{
+  font-size:11px;
+  color:#888;
+  margin-top:7px;
+}
+
 @media(max-width:480px){
   body{padding:8px}
   main{margin:6px auto;border-radius:10px}
   h1{font-size:19px;padding:16px}
-  th{font-size:13px;padding:11px 3px}
-  td{font-size:13px;padding:9px 3px}
-  .code{font-size:11px;letter-spacing:-.35px}
-  .copy{width:38px;min-width:38px;height:30px;font-size:11px}
-  .news-panel{margin:14px 8px;padding:13px;font-size:16px}
+  th{font-size:12px;padding:11px 2px}
+  td{font-size:12px;padding:9px 2px}
+  .code{font-size:10px;letter-spacing:-.3px}
+  .copy{width:34px;min-width:34px;height:29px;font-size:11px}
+  .price-column{font-size:11px}
+  .news-panel{margin:14px 8px;padding:13px}
 }
 </style>
 </head>
 
 <body>
 <main>
-  <h1>LG Parts | فهرست قطعات</h1>
 
-  <div class="install-area">
-    <button id="install-btn" class="install-btn" type="button">
-      نصب برنامه LG Parts
-    </button>
+<h1>LG Parts | فهرست قطعات</h1>
+
+<div class="install-area">
+  <button id="install-btn" class="install-btn" type="button">
+    نصب برنامه LG Parts
+  </button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th>پارت نامبر</th>
+  <th>کپی</th>
+  <th>نام قطعه</th>
+  <th>قیمت</th>
+</tr>
+</thead>
+
+<tbody id="parts-body">
+<tr>
+  <td class="status" colspan="4">در حال دریافت قطعات...</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<section class="news-panel">
+  <div class="news-heading">اخبار مهم</div>
+  <div id="news-list">
+    <div class="status">در حال دریافت اخبار...</div>
   </div>
+</section>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>پارت نامبر</th>
-          <th>کپی</th>
-          <th>نام قطعه</th>
-        </tr>
-      </thead>
-      <tbody id="parts-body">
-        <tr>
-          <td class="status" colspan="3">در حال دریافت فهرست قطعات…</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <section class="news-panel" aria-label="اخبار مهم">
-    اخبار مهم
-  </section>
 </main>
 
 <script>
 const tbody = document.getElementById('parts-body');
 
-function escapeHtml(value) {
+function escapeHtml(value){
   return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   })[char]);
 }
 
-async function loadParts() {
-  try {
+/* دریافت قطعات */
+
+async function loadParts(){
+  try{
     const response = await fetch(
       './parts.json?update=' + Date.now(),
-      {cache: 'no-store'}
+      {cache:'no-store'}
     );
 
-    if (!response.ok) throw new Error('HTTP ' + response.status);
+    if(!response.ok) throw new Error('Parts loading failed');
 
     const parts = await response.json();
 
-    if (!Array.isArray(parts)) {
-      throw new Error('ساختار فایل معتبر نیست');
-    }
+    if(!Array.isArray(parts)) throw new Error('Invalid data');
 
-    parts.sort((a, b) => {
-      const first = Number(a['Sort Order'] ?? 0);
-      const second = Number(b['Sort Order'] ?? 0);
-      return first - second;
-    });
+    parts.sort((a,b) =>
+      Number(a['Sort Order'] ?? 0) -
+      Number(b['Sort Order'] ?? 0)
+    );
 
-    if (parts.length === 0) {
+    const visibleParts = parts.filter(part =>
+      String(part['Part Number'] ?? '').trim() ||
+      String(part['Part Name'] ?? '').trim()
+    );
+
+    if(!visibleParts.length){
       tbody.innerHTML =
-        '<tr><td class="status" colspan="3">هنوز قطعه‌ای ثبت نشده است.</td></tr>';
+        '<tr><td class="status" colspan="4">قطعه‌ای ثبت نشده است.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = parts.map(part => {
+    tbody.innerHTML = visibleParts.map(part => {
       const code = String(part['Part Number'] ?? '').trim();
       const name = String(part['Part Name'] ?? '').trim();
+      const price = String(
+        part['Price'] ?? part['قیمت'] ?? ''
+      ).trim();
 
       return `
         <tr>
           <td class="code-column">
             <span class="code" dir="ltr">${escapeHtml(code)}</span>
           </td>
+
           <td class="copy-column">
             <button class="copy" type="button"
-              data-copy="${escapeHtml(code)}"
-              aria-label="کپی ${escapeHtml(code)}">کپی</button>
+              data-copy="${escapeHtml(code)}">کپی</button>
           </td>
+
           <td class="name-column">${escapeHtml(name)}</td>
+
+          <td class="price-column">${escapeHtml(price)}</td>
         </tr>
       `;
     }).join('');
 
-  } catch (error) {
-    console.error('Loading parts failed:', error);
+  }catch(error){
+    console.error(error);
     tbody.innerHTML =
-      '<tr><td class="status error" colspan="3">دریافت اطلاعات ناموفق بود. فایل parts.json را بررسی کنید.</td></tr>';
+      '<tr><td class="status error" colspan="4">دریافت اطلاعات ناموفق بود.</td></tr>';
   }
 }
 
-tbody.addEventListener('click', async event => {
+/* کپی پارت نامبر */
+
+tbody.addEventListener('click',async event => {
   const button = event.target.closest('.copy');
-  if (!button) return;
+  if(!button) return;
 
   const value = button.dataset.copy || '';
 
-  try {
+  try{
     await navigator.clipboard.writeText(value);
-  } catch (error) {
+  }catch(error){
     const input = document.createElement('textarea');
     input.value = value;
     input.style.position = 'fixed';
@@ -205,26 +344,71 @@ tbody.addEventListener('click', async event => {
   button.textContent = '✓';
   button.classList.add('done');
 
-  window.setTimeout(() => {
+  setTimeout(()=>{
     button.textContent = 'کپی';
     button.classList.remove('done');
-  }, 1400);
+  },1400);
 });
 
-loadParts();
+/* دریافت اخبار */
+
+async function loadNews(){
+  const newsList = document.getElementById('news-list');
+
+  try{
+    const response = await fetch(
+      './news.json?update=' + Date.now(),
+      {cache:'no-store'}
+    );
+
+    if(!response.ok) throw new Error('News loading failed');
+
+    const news = await response.json();
+
+    if(!Array.isArray(news)) throw new Error('Invalid news');
+
+    const visibleNews = news
+      .filter(item =>
+        String(item['Title'] ?? '').trim() ||
+        String(item['Description'] ?? '').trim()
+      )
+      .sort((a,b) =>
+        String(b['Date'] ?? '').localeCompare(String(a['Date'] ?? ''))
+      );
+
+    if(!visibleNews.length){
+      newsList.innerHTML = '<div class="status">خبر جدیدی وجود ندارد.</div>';
+      return;
+    }
+
+    newsList.innerHTML = visibleNews.map(item => `
+      <article class="news-item">
+        <div class="news-title">${escapeHtml(item['Title'])}</div>
+        <div class="news-description">${escapeHtml(item['Description'])}</div>
+        <div class="news-date">${escapeHtml(item['Date'])}</div>
+      </article>
+    `).join('');
+
+  }catch(error){
+    console.error(error);
+    newsList.innerHTML =
+      '<div class="status">دریافت اخبار ناموفق بود.</div>';
+  }
+}
 
 /* نصب برنامه */
+
 let deferredInstallPrompt = null;
 const installButton = document.getElementById('install-btn');
 
-window.addEventListener('beforeinstallprompt', event => {
+window.addEventListener('beforeinstallprompt',event => {
   event.preventDefault();
   deferredInstallPrompt = event;
   installButton.style.display = 'inline-block';
 });
 
-installButton.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
+installButton.addEventListener('click',async ()=>{
+  if(!deferredInstallPrompt) return;
 
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
@@ -233,9 +417,25 @@ installButton.addEventListener('click', async () => {
   installButton.style.display = 'none';
 });
 
-window.addEventListener('appinstalled', () => {
+window.addEventListener('appinstalled',()=>{
   installButton.style.display = 'none';
 });
+
+/* فعال‌سازی Service Worker */
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(()=>console.log('LG Parts PWA Ready'))
+      .catch(error=>console.error('SW Error:',error));
+  });
+}
+
+/* اجرای برنامه */
+
+loadParts();
+loadNews();
 </script>
+
 </body>
 </html>
