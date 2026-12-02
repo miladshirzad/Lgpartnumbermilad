@@ -40,25 +40,52 @@ jobs:
           base = Base(token, "https://cloud.seatable.io")
           base.auth()
 
-          rows = base.list_rows("Parts")
+          all_rows = []
+          start = 0
+
+          while True:
+              batch = base.list_rows("Parts", start=start, limit=1000)
+
+              if not batch:
+                  break
+
+              all_rows.extend(batch)
+              start += len(batch)
+
+              if len(batch) < 1000:
+                  break
 
           parts = []
-          for row in rows:
+
+          for row in all_rows:
+              part_number = row.get("Part Number")
+              part_name = row.get("Part Name")
+              sort_order = row.get("Sort Order")
+
+              # حذف فقط ردیف‌هایی که هر دو فیلد اصلی خالی هستند
+              if not part_number and not part_name:
+                  continue
+
               parts.append({
-                  "Part Number": row.get("Part Number", ""),
-                  "Part Name": row.get("Part Name", ""),
-                  "Sort Order": row.get("Sort Order", 0)
+                  "Part Number": part_number or "",
+                  "Part Name": part_name or "",
+                  "Sort Order": sort_order
               })
 
-          parts.sort(key=lambda x: (
-              x["Sort Order"] is None,
-              x["Sort Order"] or 0
-          ))
+          def sort_key(item):
+              value = item["Sort Order"]
+              try:
+                  return (value is None, float(value or 0))
+              except (ValueError, TypeError):
+                  return (True, 0)
+
+          parts.sort(key=sort_key)
 
           with open("parts.json", "w", encoding="utf-8") as f:
               json.dump(parts, f, ensure_ascii=False, indent=2)
 
-          print(f"Synced {len(parts)} parts")
+          print(f"Total SeaTable rows: {len(all_rows)}")
+          print(f"Published parts: {len(parts)}")
           PY
 
       - name: Save updated data
@@ -66,6 +93,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add parts.json
+
           if git diff --cached --quiet; then
             echo "No changes"
           else
