@@ -27,7 +27,7 @@ body {
     color: #333;
 }
 
-/* سربرگ */
+/* سربرگ سایت */
 header {
     background: #f5edda;
     padding: 18px 15px;
@@ -41,7 +41,7 @@ header h1 {
     color: #49443a;
 }
 
-/* تاریخ و دکمه خروج */
+/* تاریخ و خروج */
 .top-tools {
     direction: ltr;
     display: flex;
@@ -66,27 +66,29 @@ header h1 {
     cursor: pointer;
 }
 
-/* وضعیت اینترنت */
-#networkStatus {
+/* پیام‌های قطع اتصال */
+#connectionStatus {
     display: none;
+    width: 100%;
+    padding: 11px;
     text-align: center;
-    padding: 9px;
     font-size: 12px;
+    font-weight: bold;
 }
 
-#networkStatus.offline {
+#connectionStatus.internet-error {
     display: block;
     background: #fbe8e6;
     color: #b3261e;
 }
 
-#networkStatus.online {
+#connectionStatus.database-error {
     display: block;
-    background: #e8f4e8;
-    color: #28743a;
+    background: #fff0dc;
+    color: #9a5700;
 }
 
-/* محتوای اصلی */
+/* محتوای سایت */
 .container {
     width: 100%;
     max-width: 850px;
@@ -104,7 +106,7 @@ header h1 {
     box-shadow: 0 2px 8px rgba(0,0,0,0.025);
 }
 
-/* جدول قطعات */
+/* جدول */
 table {
     width: 100%;
     table-layout: fixed;
@@ -112,21 +114,21 @@ table {
     min-width: 0;
 }
 
-/* اندازه دقیق ستون‌ها */
+/* عرض ستون‌ها */
 col.part-number-column {
     width: 29%;
 }
 
 col.part-name-column {
-    width: 39%;
+    width: 45%;
 }
 
 col.copy-column {
-    width: 13%;
+    width: 12%;
 }
 
 col.price-column {
-    width: 19%;
+    width: 14%;
 }
 
 /* عنوان ستون‌ها */
@@ -148,7 +150,6 @@ td {
     padding: 11px 3px;
     border-top: 1px solid #f0ece4;
     font-size: 12px;
-    text-align: center;
     vertical-align: middle;
 }
 
@@ -188,14 +189,14 @@ td {
     justify-content: center;
     align-items: center;
     margin: 0 auto;
-    min-width: 38px;
-    padding: 6px 3px;
+    min-width: 36px;
+    padding: 6px 2px;
     background: #eee7d9;
     color: #5b5143;
     border: 1px solid #e4dac9;
     border-radius: 7px;
     font-family: Tahoma, Arial, sans-serif;
-    font-size: 10px;
+    font-size: 9px;
     cursor: pointer;
 }
 
@@ -203,21 +204,21 @@ td {
     background: #e2d7c5;
 }
 
-/* ستون قیمت: باریک و سمت راست */
+/* قیمت: ستون باریک و چپ‌چین */
 .price-cell {
-    text-align: right;
-    direction: rtl;
+    direction: ltr;
+    text-align: left;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 12px;
     font-weight: bold;
     color: #514638;
-    padding-right: 4px;
-    padding-left: 2px;
+    padding-left: 5px;
+    padding-right: 2px;
 }
 
-/* پیام‌های جدول */
+/* پیام خالی بودن جدول */
 .empty-message {
     text-align: center;
     color: #aaa;
@@ -324,7 +325,7 @@ footer {
     display: none;
 }
 
-/* تنظیمات صفحه‌های خیلی باریک */
+/* موبایل‌های کوچک */
 @media (max-width: 360px) {
 
     col.part-number-column {
@@ -332,15 +333,15 @@ footer {
     }
 
     col.part-name-column {
-        width: 39%;
+        width: 46%;
     }
 
     col.copy-column {
-        width: 13%;
+        width: 12%;
     }
 
     col.price-column {
-        width: 20%;
+        width: 14%;
     }
 
     .part-number {
@@ -352,12 +353,13 @@ footer {
     }
 
     .price-cell {
-        font-size: 11px;
+        font-size: 10px;
+        padding-left: 2px;
     }
 
     .copy-button {
-        min-width: 34px;
-        font-size: 9px;
+        min-width: 32px;
+        font-size: 8px;
     }
 
     th {
@@ -371,8 +373,8 @@ footer {
 
 <body>
 
-<!-- وضعیت اینترنت -->
-<div id="networkStatus"></div>
+<!-- پیام قطعی اینترنت یا منبع اطلاعات -->
+<div id="connectionStatus"></div>
 
 <!-- صفحه ورود -->
 <div id="loginScreen">
@@ -403,10 +405,9 @@ footer {
 
 </div>
 
-<!-- محتوای اصلی سایت -->
+<!-- محتوای سایت -->
 <div id="appContent">
 
-    <!-- سربرگ -->
     <header>
 
         <h1>LG Parts | فهرست قطعات</h1>
@@ -425,14 +426,13 @@ footer {
 
     </header>
 
-    <main class="container">
+    <main class="container" id="dataArea">
 
         <!-- جدول قطعات -->
         <div class="table-wrapper">
 
             <table>
 
-                <!-- تعیین عرض ستون‌ها -->
                 <colgroup>
                     <col class="part-number-column">
                     <col class="part-name-column">
@@ -445,7 +445,7 @@ footer {
                         <th>شماره قطعه</th>
                         <th>نام قطعه</th>
                         <th>کپی</th>
-                        <th style="text-align:right;">قیمت</th>
+                        <th style="text-align:left;">قیمت</th>
                     </tr>
                 </thead>
 
@@ -481,11 +481,18 @@ const PARTS_URL = "parts.json";
 const NEWS_URL = "news.json";
 const USERS_URL = "users.json";
 
-/* کلیدهای ورود ذخیره‌شده */
+/* آدرس آزمایش اتصال اینترنت */
+const INTERNET_TEST_URL =
+    "https://www.gstatic.com/generate_204";
+
+/* کلیدهای ورود */
 const LOGIN_KEY = "lg_parts_logged_in";
 const USER_KEY = "lg_parts_user_id";
 
-/* زمان آخرین دریافت موفق اطلاعات */
+/* وضعیت برنامه */
+let internetConnected = false;
+let databaseConnected = false;
+let isRefreshing = false;
 let lastRefreshTime = null;
 
 
@@ -514,48 +521,118 @@ function updateRefreshTime() {
 }
 
 
-/* بررسی وضعیت اینترنت */
-function checkInternet() {
+/* نمایش یا مخفی کردن پیام قطع اتصال */
+function setConnectionStatus(type) {
 
-    const status = document.getElementById("networkStatus");
+    const status = document.getElementById("connectionStatus");
+    const dataArea = document.getElementById("dataArea");
 
-    if (!navigator.onLine) {
+    status.className = "";
+    status.textContent = "";
+
+    if (type === "internet") {
 
         status.textContent = "عدم اتصال به اینترنت";
-        status.className = "offline";
+        status.className = "internet-error";
+
+        dataArea.style.display = "none";
+
+    } else if (type === "database") {
+
+        status.textContent = "عدم اتصال به دیتابیس";
+        status.className = "database-error";
+
+        dataArea.style.display = "none";
 
     } else {
 
-        status.textContent = "اتصال اینترنت برقرار شد";
-        status.className = "online";
-
-        setTimeout(() => {
-
-            if (navigator.onLine) {
-                status.className = "";
-                status.textContent = "";
-            }
-
-        }, 3000);
+        status.style.display = "none";
+        dataArea.style.display = "block";
 
     }
 
 }
 
-window.addEventListener("offline", checkInternet);
-window.addEventListener("online", checkInternet);
+
+/* بررسی واقعی اتصال اینترنت */
+async function checkInternet() {
+
+    if (!navigator.onLine) {
+
+        internetConnected = false;
+        setConnectionStatus("internet");
+
+        return false;
+
+    }
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 5000);
+
+    try {
+
+        await fetch(
+            INTERNET_TEST_URL + "?t=" + Date.now(),
+            {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store",
+                signal: controller.signal
+            }
+        );
+
+        clearTimeout(timeout);
+
+        internetConnected = true;
+
+        return true;
+
+    } catch (error) {
+
+        clearTimeout(timeout);
+
+        internetConnected = false;
+
+        setConnectionStatus("internet");
+
+        return false;
+
+    }
+
+}
 
 
-/* دریافت اطلاعات از فایل JSON */
+/* بررسی تغییر وضعیت اینترنت سیستم */
+window.addEventListener("offline", () => {
+
+    internetConnected = false;
+
+    setConnectionStatus("internet");
+
+});
+
+window.addEventListener("online", async () => {
+
+    await monitorConnections();
+
+});
+
+
+/* دریافت اطلاعات از JSON */
 async function fetchJSON(url) {
 
     const response = await fetch(
         url + "?t=" + Date.now(),
-        { cache: "no-store" }
+        {
+            cache: "no-store"
+        }
     );
 
     if (!response.ok) {
-        throw new Error("خطا در دریافت اطلاعات");
+        throw new Error("دریافت اطلاعات ناموفق بود");
     }
 
     return await response.json();
@@ -607,21 +684,25 @@ async function loadParts() {
 
         /* شماره قطعه */
         const numberCell = document.createElement("td");
+
         numberCell.className = "part-number";
         numberCell.textContent = number;
         numberCell.title = number;
 
         /* نام قطعه */
         const nameCell = document.createElement("td");
+
         nameCell.className = "part-name";
         nameCell.textContent = name;
         nameCell.title = name;
 
-        /* دکمه کپی */
+        /* ستون کپی */
         const copyCell = document.createElement("td");
+
         copyCell.className = "copy-cell";
 
         const copyButton = document.createElement("button");
+
         copyButton.className = "copy-button";
         copyButton.textContent = "کپی";
 
@@ -634,7 +715,9 @@ async function loadParts() {
                 copyButton.textContent = "کپی شد";
 
                 setTimeout(() => {
+
                     copyButton.textContent = "کپی";
+
                 }, 1200);
 
             } catch (error) {
@@ -642,16 +725,21 @@ async function loadParts() {
                 const input = document.createElement("textarea");
 
                 input.value = String(number);
+
                 document.body.appendChild(input);
+
                 input.select();
 
                 document.execCommand("copy");
+
                 input.remove();
 
                 copyButton.textContent = "کپی شد";
 
                 setTimeout(() => {
+
                     copyButton.textContent = "کپی";
+
                 }, 1200);
 
             }
@@ -660,13 +748,14 @@ async function loadParts() {
 
         copyCell.appendChild(copyButton);
 
-        /* قیمت */
+        /* قیمت: چپ‌چین */
         const priceCell = document.createElement("td");
+
         priceCell.className = "price-cell";
         priceCell.textContent = price;
         priceCell.title = price;
 
-        /* ترتیب دقیق ستون‌ها */
+        /* ترتیب ستون‌ها */
         tr.appendChild(numberCell);
         tr.appendChild(nameCell);
         tr.appendChild(copyCell);
@@ -695,17 +784,21 @@ async function loadNews() {
     news.forEach(item => {
 
         const card = document.createElement("div");
+
         card.className = "news-card";
 
         const title = document.createElement("div");
+
         title.className = "news-title";
         title.textContent = item["Title"] || "";
 
         const description = document.createElement("div");
+
         description.className = "news-description";
         description.textContent = item["Description"] || "";
 
         const date = document.createElement("div");
+
         date.className = "news-date";
         date.textContent = item["Date"] || "";
 
@@ -720,22 +813,90 @@ async function loadNews() {
 }
 
 
-/* به‌روزرسانی اطلاعات سایت */
+/* به‌روزرسانی اطلاعات */
 async function refreshData() {
+
+    if (isRefreshing) return;
+
+    isRefreshing = true;
 
     try {
 
+        /* ابتدا اینترنت بررسی می‌شود */
+        const online = await checkInternet();
+
+        if (!online) {
+            return;
+        }
+
+        /* دریافت قطعات و خبرنامه */
         await Promise.all([
             loadParts(),
             loadNews()
         ]);
 
+        databaseConnected = true;
+
+        /* ثبت زمان آخرین دریافت موفق */
         lastRefreshTime = new Date();
+
         updateRefreshTime();
+
+        /* مخفی کردن پیام‌های خطا */
+        setConnectionStatus("connected");
 
     } catch (error) {
 
-        console.error("خطا در به‌روزرسانی:", error);
+        console.error("خطا در دریافت اطلاعات:", error);
+
+        databaseConnected = false;
+
+        /* اگر اینترنت برقرار باشد ولی منبع اطلاعات پاسخ ندهد */
+        if (internetConnected) {
+
+            setConnectionStatus("database");
+
+        } else {
+
+            setConnectionStatus("internet");
+
+        }
+
+    } finally {
+
+        isRefreshing = false;
+
+    }
+
+}
+
+
+/* بررسی دوره‌ای اینترنت و منبع اطلاعات */
+async function monitorConnections() {
+
+    if (
+        localStorage.getItem(LOGIN_KEY) !== "true"
+    ) {
+        return;
+    }
+
+    /* بررسی اینترنت */
+    const online = await checkInternet();
+
+    if (!online) {
+
+        databaseConnected = false;
+
+        setConnectionStatus("internet");
+
+        return;
+
+    }
+
+    /* اگر منبع اطلاعات قطع است، دوباره امتحان کن */
+    if (!databaseConnected) {
+
+        await refreshData();
 
     }
 
@@ -745,20 +906,36 @@ async function refreshData() {
 /* ورود کاربران */
 async function login() {
 
-    const userId = document.getElementById("userId").value.trim();
-    const password = document.getElementById("userPassword").value.trim();
-    const message = document.getElementById("loginMessage");
+    const userId =
+        document.getElementById("userId").value.trim();
+
+    const password =
+        document.getElementById("userPassword").value.trim();
+
+    const message =
+        document.getElementById("loginMessage");
 
     message.textContent = "";
 
     if (!userId || !password) {
 
         message.textContent = "شناسه و رمز عبور را وارد کنید";
+
         return;
 
     }
 
     try {
+
+        const online = await checkInternet();
+
+        if (!online) {
+
+            message.textContent = "عدم اتصال به اینترنت";
+
+            return;
+
+        }
 
         const users = await fetchJSON(USERS_URL);
 
@@ -773,40 +950,45 @@ async function login() {
         if (!user) {
 
             message.textContent = "شناسه یا رمز عبور اشتباه است";
+
             return;
 
         }
 
         localStorage.setItem(LOGIN_KEY, "true");
+
         localStorage.setItem(USER_KEY, userId);
 
         showApp();
 
     } catch (error) {
 
-        message.textContent = "خطا در اتصال به سرور ورود";
+        message.textContent = "عدم اتصال به دیتابیس";
 
     }
 
 }
 
 
-/* نمایش سایت پس از ورود */
+/* نمایش سایت */
 function showApp() {
 
     document.getElementById("loginScreen").style.display = "none";
+
     document.getElementById("appContent").style.display = "block";
 
-    checkInternet();
-    refreshData();
+    document.getElementById("dataArea").style.display = "none";
+
+    monitorConnections();
 
 }
 
 
-/* بررسی ورود قبلی */
+/* بررسی ورود ذخیره‌شده */
 function checkSavedLogin() {
 
     const loggedIn = localStorage.getItem(LOGIN_KEY);
+
     const userId = localStorage.getItem(USER_KEY);
 
     if (loggedIn === "true" && userId) {
@@ -822,24 +1004,43 @@ function checkSavedLogin() {
 function logout() {
 
     localStorage.removeItem(LOGIN_KEY);
+
     localStorage.removeItem(USER_KEY);
 
+    databaseConnected = false;
+
     document.getElementById("appContent").style.display = "none";
+
     document.getElementById("loginScreen").style.display = "block";
 
     document.getElementById("userId").value = "";
+
     document.getElementById("userPassword").value = "";
+
     document.getElementById("loginMessage").textContent = "";
+
+    document.getElementById("connectionStatus").className = "";
+
+    document.getElementById("connectionStatus").textContent = "";
 
 }
 
 
-/* رفرش خودکار هر ۶۰ ثانیه */
+/* بررسی مخفی اینترنت هر ۱۰ ثانیه */
+setInterval(() => {
+
+    monitorConnections();
+
+}, 10000);
+
+
+/* رفرش اطلاعات هر ۶۰ ثانیه */
 setInterval(() => {
 
     if (
         localStorage.getItem(LOGIN_KEY) === "true" &&
-        navigator.onLine
+        internetConnected &&
+        databaseConnected
     ) {
 
         refreshData();
@@ -853,14 +1054,19 @@ setInterval(() => {
 checkSavedLogin();
 
 
-/* ثبت سرویس‌ورکر برای نصب برنامه */
+/* ثبت سرویس‌ورکر برای PWA */
 if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", () => {
 
         navigator.serviceWorker.register("service-worker.js")
             .catch(error => {
-                console.log("خطا در ثبت سرویس‌ورکر:", error);
+
+                console.log(
+                    "خطا در ثبت سرویس‌ورکر:",
+                    error
+                );
+
             });
 
     });
