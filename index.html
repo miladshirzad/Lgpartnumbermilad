@@ -4,25 +4,40 @@
 
 <head>
 <meta charset="UTF-8">
+
+<!-- تنظیم نمایش در موبایل و کامپیوتر -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5e8bd">
-<meta name="description" content="LG Parts - فهرست قطعات">
+
+<!-- رنگ نوار مرورگر -->
+<meta name="theme-color" content="#f5edda">
+
+<!-- توضیحات سایت -->
+<meta name="description" content="LG Parts - قطعات و قیمت‌ها">
+
 <title>LG Parts | فهرست قطعات</title>
+
+<!-- تنظیمات نصب برنامه -->
 <link rel="manifest" href="manifest.json">
 
 <style>
+
+/* تنظیمات کلی */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  padding: 0;
   font-family: Tahoma, Arial, sans-serif;
-  background: #faf8f0;
+  background: #faf8f2;
   color: #333;
 }
 
-/* صفحه ورود */
+/* =====================================
+   صفحه ورود
+===================================== */
+
 .login-screen {
   min-height: 100vh;
   display: flex;
@@ -34,30 +49,31 @@ body {
 .login-box {
   width: 100%;
   max-width: 360px;
-  background: #fffdf5;
+  background: #fffdf8;
   padding: 25px;
   border-radius: 12px;
-  border: 1px solid #eee4c7;
-  box-shadow: 0 3px 15px rgba(0,0,0,.06);
+  border: 1px solid #eee5d3;
+  box-shadow: 0 3px 15px rgba(0,0,0,.05);
   text-align: center;
 }
 
 .login-box h2 {
   font-size: 18px;
   margin: 0 0 24px;
+  color: #514a3b;
 }
 
 .login-box input {
   width: 100%;
   padding: 13px;
   margin-bottom: 12px;
-  border: 1px solid #e5dcc2;
+  border: 1px solid #e8dfcd;
   border-radius: 7px;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 14px;
   text-align: center;
   direction: ltr;
-  background: #fffef9;
+  background: #fffefa;
 }
 
 .login-box button {
@@ -65,8 +81,8 @@ body {
   padding: 13px;
   border: none;
   border-radius: 7px;
-  background: #d8bd68;
-  color: #403719;
+  background: #e9dcc0;
+  color: #514526;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 14px;
   cursor: pointer;
@@ -79,18 +95,21 @@ body {
   line-height: 1.8;
 }
 
-/* محتوای سایت */
+/* =====================================
+   محتوای اصلی سایت
+===================================== */
+
 #app-content {
   display: none;
 }
 
-/* سربرگ */
+/* سربرگ سایت */
 header {
-  background: #f4e7bd;
-  color: #403719;
+  background: #f5edda;
+  color: #514a3b;
   padding: 18px 12px 10px;
   text-align: center;
-  border-bottom: 1px solid #e9dba9;
+  border-bottom: 1px solid #eee5d3;
 }
 
 header h1 {
@@ -98,30 +117,33 @@ header h1 {
   font-size: 20px;
 }
 
-/* تاریخ سمت چپ و خروج سمت راست */
+/* =====================================
+   تاریخ سمت چپ و خروج سمت راست
+===================================== */
+
 .top-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
   direction: ltr;
   padding: 7px 12px;
-  background: #f4e7bd;
+  background: #f5edda;
 }
 
-/* تاریخ کوچک سمت چپ */
+/* تاریخ آخرین بروزرسانی */
 .update-time {
   text-align: left;
   direction: rtl;
-  color: #a69b7e;
+  color: #a69b86;
   font-size: 9px;
   font-weight: normal;
 }
 
 /* دکمه خروج */
 #logout-button {
-  border: 1px solid #e4d5a8;
-  background: #fff8e6;
-  color: #806c36;
+  border: 1px solid #e8dfcd;
+  background: #fffdf8;
+  color: #806c48;
   border-radius: 6px;
   padding: 5px 12px;
   font-family: Tahoma, Arial, sans-serif;
@@ -129,7 +151,10 @@ header h1 {
   cursor: pointer;
 }
 
-/* وضعیت اینترنت */
+/* =====================================
+   وضعیت اتصال اینترنت
+===================================== */
+
 .connection-status {
   display: none;
   text-align: center;
@@ -144,7 +169,10 @@ header h1 {
   background: #edf7e9;
 }
 
-/* محتوای اصلی */
+/* =====================================
+   جدول قطعات
+===================================== */
+
 .container {
   width: 100%;
   max-width: 1000px;
@@ -152,19 +180,12 @@ header h1 {
   padding: 12px;
 }
 
-.section-title {
-  font-size: 15px;
-  margin: 18px 0 12px;
-  color: #66562d;
-}
-
-/* جدول */
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
-  background: #fffdf6;
+  background: #fffdf8;
   border-radius: 8px;
-  border: 1px solid #eee4c7;
+  border: 1px solid #eee5d3;
   box-shadow: 0 2px 8px rgba(0,0,0,.03);
 }
 
@@ -174,48 +195,74 @@ table {
   min-width: 300px;
 }
 
+/* عنوان ستون‌ها */
 th {
-  background: #f4e7bd;
-  color: #5b4c27;
+  background: #f5edda;
+  color: #5b5038;
   font-size: 12px;
   padding: 12px 8px;
   white-space: nowrap;
 }
 
+/* سلول‌های جدول */
 td {
-  border-bottom: 1px solid #f0ead9;
+  border-bottom: 1px solid #f0eadc;
   padding: 12px 8px;
   font-size: 12px;
   text-align: center;
+  vertical-align: middle;
 }
 
 tr:last-child td {
   border-bottom: none;
 }
 
-/* نام قطعه بزرگ‌تر */
+/* نام قطعه */
 .part-name {
   font-size: 14px;
   font-weight: 500;
   color: #393326;
 }
 
-/* دکمه کپی */
+/* قیمت بزرگ‌تر */
+.price-cell {
+  font-size: 15px;
+  font-weight: bold;
+  color: #514526;
+  white-space: nowrap;
+}
+
+/* سلول دکمه کپی */
+.copy-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* دکمه کپی در وسط */
 .copy-button {
-  border: 1px solid #e7d9ad;
-  background: #fff4d5;
+  display: inline-block;
+  margin: 0 auto;
+  border: 1px solid #e7dcc3;
+  background: #f8f1e2;
   color: #75602b;
   border-radius: 5px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   font-family: Tahoma, Arial, sans-serif;
   font-size: 10px;
   cursor: pointer;
 }
 
-/* اخبار */
+.copy-button:active {
+  background: #eee2c8;
+}
+
+/* =====================================
+   بخش اخبار
+===================================== */
+
 .news-box {
-  background: #fffdf6;
-  border: 1px solid #eee4c7;
+  background: #fffdf8;
+  border: 1px solid #eee5d3;
   border-radius: 8px;
   padding: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,.03);
@@ -223,7 +270,7 @@ tr:last-child td {
 
 .news-item {
   padding: 10px 0;
-  border-bottom: 1px solid #f0ead9;
+  border-bottom: 1px solid #f0eadc;
 }
 
 .news-item:last-child {
@@ -234,7 +281,7 @@ tr:last-child td {
   font-size: 13px;
   font-weight: bold;
   margin-bottom: 7px;
-  color: #5b4c27;
+  color: #5b5038;
 }
 
 .news-description {
@@ -247,10 +294,11 @@ tr:last-child td {
 
 .news-date {
   font-size: 10px;
-  color: #a69b7e;
+  color: #a69b86;
   margin-top: 7px;
 }
 
+/* پیام‌های وضعیت */
 .loading-message,
 .empty-message {
   padding: 15px;
@@ -267,7 +315,9 @@ footer {
   font-size: 10px;
 }
 
+/* تنظیمات موبایل */
 @media (max-width: 480px) {
+
   header h1 {
     font-size: 18px;
   }
@@ -279,24 +329,34 @@ footer {
   th,
   td {
     padding: 10px 6px;
-    font-size: 11px;
   }
 
   .part-name {
     font-size: 14px;
   }
+
+  .price-cell {
+    font-size: 15px;
+  }
+
 }
+
 </style>
 </head>
 
 <body>
 
-<!-- صفحه ورود -->
+<!-- =====================================
+     صفحه ورود کاربران
+===================================== -->
+
 <div id="login-screen" class="login-screen">
+
   <div class="login-box">
 
     <h2>ورود به سامانه LG Parts</h2>
 
+    <!-- کد پرسنلی -->
     <input
       type="text"
       id="user-id"
@@ -304,6 +364,7 @@ footer {
       autocomplete="username"
     >
 
+    <!-- رمز عبور -->
     <input
       type="password"
       id="user-password"
@@ -311,24 +372,31 @@ footer {
       autocomplete="current-password"
     >
 
+    <!-- دکمه ورود -->
     <button id="login-button" type="button">
       ورود به سامانه
     </button>
 
+    <!-- پیام خطا -->
     <div id="login-message" class="login-message"></div>
 
   </div>
+
 </div>
 
 
-<!-- محتوای اصلی سایت -->
+<!-- =====================================
+     محتوای اصلی سایت
+===================================== -->
+
 <div id="app-content">
 
+  <!-- عنوان سایت -->
   <header>
     <h1>LG Parts | فهرست قطعات</h1>
   </header>
 
-  <!-- تاریخ در سمت چپ و خروج در سمت راست -->
+  <!-- تاریخ سمت چپ و خروج سمت راست -->
   <div class="top-tools">
 
     <div id="update-time" class="update-time">
@@ -344,12 +412,12 @@ footer {
   <!-- وضعیت اینترنت -->
   <div id="connection-status" class="connection-status"></div>
 
+
   <main class="container">
 
-    <!-- جدول قطعات بدون ستون ردیف -->
-    <h2 class="section-title">فهرست قطعات و قیمت‌ها</h2>
-
+    <!-- جدول قطعات بدون عنوان اضافی و بدون ستون ردیف -->
     <div class="table-wrapper">
+
       <table>
 
         <thead>
@@ -362,27 +430,32 @@ footer {
         </thead>
 
         <tbody id="parts-body">
+
           <tr>
             <td colspan="4" class="loading-message">
               در حال دریافت اطلاعات قطعات...
             </td>
           </tr>
+
         </tbody>
 
       </table>
+
     </div>
 
-    <!-- اخبار -->
-    <h2 class="section-title">اخبار و اطلاعیه‌ها</h2>
 
-    <div id="news-list" class="news-box">
+    <!-- بخش اخبار -->
+    <div id="news-list" class="news-box" style="margin-top:15px;">
+
       <div class="loading-message">
         در حال دریافت اخبار...
       </div>
+
     </div>
 
   </main>
 
+  <!-- پایین صفحه -->
   <footer>
     Powered by m.sh
   </footer>
@@ -392,7 +465,10 @@ footer {
 
 <script>
 
-/* عناصر صفحه */
+/* =====================================
+   معرفی عناصر صفحه
+===================================== */
+
 const loginScreen = document.getElementById('login-screen');
 const appContent = document.getElementById('app-content');
 
@@ -417,12 +493,17 @@ const NEWS_URL = 'news.json';
 const USERS_URL = 'users.json';
 
 
-/* دریافت اطلاعات JSON */
+/* =====================================
+   دریافت اطلاعات JSON
+===================================== */
+
 async function fetchJSON(url) {
 
   const response = await fetch(
     url + '?t=' + Date.now(),
-    { cache: 'no-store' }
+    {
+      cache: 'no-store'
+    }
   );
 
   if (!response.ok) {
@@ -430,22 +511,27 @@ async function fetchJSON(url) {
   }
 
   return await response.json();
+
 }
 
 
-/*
-  بررسی ورود فعلاً از users.json انجام می‌شود.
-  برای استعلام مستقیم SeaTable باید API امن سمت سرور ساخته شود.
-*/
+/* =====================================
+   بررسی اطلاعات ورود
+   فعلاً از users.json استفاده می‌شود
+===================================== */
+
 async function loginUser() {
 
   const userId = userIdInput.value.trim();
   const password = passwordInput.value.trim();
 
   if (!userId || !password) {
+
     loginMessage.textContent =
       'لطفاً کد پرسنلی و رمز عبور را وارد کنید.';
+
     return;
+
   }
 
   loginButton.disabled = true;
@@ -483,26 +569,34 @@ async function loginUser() {
   } catch (error) {
 
     loginMessage.textContent =
-      'دریافت اطلاعات کاربران ناموفق بود. اینترنت را بررسی کنید.';
+      'دریافت اطلاعات کاربران ناموفق بود. اتصال اینترنت را بررسی کنید.';
 
   }
 
   loginButton.disabled = false;
   loginButton.textContent = 'ورود به سامانه';
+
 }
 
 
-/* نمایش سایت */
+/* =====================================
+   نمایش سایت پس از ورود
+===================================== */
+
 function showWebsite() {
 
   loginScreen.style.display = 'none';
   appContent.style.display = 'block';
 
   refreshAll();
+
 }
 
 
-/* خروج از حساب */
+/* =====================================
+   خروج از حساب کاربری
+===================================== */
+
 logoutButton.addEventListener('click', function() {
 
   localStorage.removeItem('lg_parts_logged_in');
@@ -513,12 +607,14 @@ logoutButton.addEventListener('click', function() {
 
   userIdInput.value = '';
   passwordInput.value = '';
+
   loginMessage.textContent = '';
 
   loginButton.disabled = false;
   loginButton.textContent = 'ورود به سامانه';
 
   window.scrollTo(0, 0);
+
 });
 
 
@@ -528,15 +624,26 @@ loginButton.addEventListener('click', loginUser);
 
 /* ورود با کلید Enter */
 passwordInput.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') loginUser();
+
+  if (event.key === 'Enter') {
+    loginUser();
+  }
+
 });
 
 userIdInput.addEventListener('keydown', function(event) {
-  if (event.key === 'Enter') passwordInput.focus();
+
+  if (event.key === 'Enter') {
+    passwordInput.focus();
+  }
+
 });
 
 
-/* ایمن‌سازی متن‌های دریافتی */
+/* =====================================
+   جلوگیری از اجرای HTML ناخواسته
+===================================== */
+
 function escapeHtml(value) {
 
   return String(value ?? '').replace(/[&<>"']/g, function(char) {
@@ -552,10 +659,14 @@ function escapeHtml(value) {
     return replacements[char];
 
   });
+
 }
 
 
-/* دریافت و نمایش قطعات */
+/* =====================================
+   دریافت و نمایش قطعات
+===================================== */
+
 async function loadParts() {
 
   const parts = await fetchJSON(PARTS_URL);
@@ -573,6 +684,7 @@ async function loadParts() {
     `;
 
     return;
+
   }
 
   parts.forEach(function(part) {
@@ -588,10 +700,21 @@ async function loadParts() {
     const row = document.createElement('tr');
 
     row.innerHTML = `
-      <td>${escapeHtml(partNumber)}</td>
-      <td class="part-name">${escapeHtml(partName)}</td>
-      <td>${escapeHtml(price)}</td>
+
       <td>
+        ${escapeHtml(partNumber)}
+      </td>
+
+      <td class="part-name">
+        ${escapeHtml(partName)}
+      </td>
+
+      <td class="price-cell">
+        ${escapeHtml(price)}
+      </td>
+
+      <td class="copy-cell">
+
         <button
           class="copy-button"
           type="button"
@@ -599,16 +722,22 @@ async function loadParts() {
         >
           کپی
         </button>
+
       </td>
+
     `;
 
     partsBody.appendChild(row);
 
   });
+
 }
 
 
-/* کپی شماره قطعه */
+/* =====================================
+   کپی شماره قطعه
+===================================== */
+
 partsBody.addEventListener('click', async function(event) {
 
   const button = event.target.closest('.copy-button');
@@ -636,10 +765,14 @@ partsBody.addEventListener('click', async function(event) {
     }, 1500);
 
   }
+
 });
 
 
-/* دریافت و نمایش اخبار */
+/* =====================================
+   دریافت و نمایش اخبار
+===================================== */
+
 async function loadNews() {
 
   const news = await fetchJSON(NEWS_URL);
@@ -655,6 +788,7 @@ async function loadNews() {
     `;
 
     return;
+
   }
 
   news.forEach(function(item) {
@@ -682,10 +816,14 @@ async function loadNews() {
     newsList.appendChild(newsItem);
 
   });
+
 }
 
 
-/* تاریخ و ساعت شمسی آخرین بروزرسانی */
+/* =====================================
+   تاریخ و ساعت شمسی آخرین بروزرسانی
+===================================== */
+
 function updateLastRefreshTime() {
 
   const now = new Date();
@@ -706,13 +844,19 @@ function updateLastRefreshTime() {
 
   updateTime.textContent =
     'آخرین بروزرسانی: ' + formattedDate;
+
 }
 
 
-/* بروزرسانی قطعات و اخبار */
+/* =====================================
+   بروزرسانی قطعات و اخبار
+===================================== */
+
 async function refreshAll() {
 
-  if (localStorage.getItem('lg_parts_logged_in') !== 'true') {
+  if (
+    localStorage.getItem('lg_parts_logged_in') !== 'true'
+  ) {
     return;
   }
 
@@ -731,6 +875,7 @@ async function refreshAll() {
   } else {
 
     if (results[0].status === 'rejected') {
+
       partsBody.innerHTML = `
         <tr>
           <td colspan="4" class="empty-message">
@@ -738,34 +883,53 @@ async function refreshAll() {
           </td>
         </tr>
       `;
+
     }
 
     if (results[1].status === 'rejected') {
+
       newsList.innerHTML = `
         <div class="empty-message">
           دریافت اخبار ناموفق بود.
         </div>
       `;
+
     }
 
   }
+
 }
 
 
-/* نمایش قطع اینترنت */
+/* =====================================
+   نمایش قطع اینترنت
+===================================== */
+
 function showOffline() {
 
-  connectionStatus.textContent = 'عدم اتصال به اینترنت';
-  connectionStatus.className = 'connection-status';
+  connectionStatus.textContent =
+    'عدم اتصال به اینترنت';
+
+  connectionStatus.className =
+    'connection-status';
+
   connectionStatus.style.display = 'block';
+
 }
 
 
-/* نمایش وصل شدن اینترنت */
+/* =====================================
+   نمایش وصل شدن اینترنت
+===================================== */
+
 function showOnline() {
 
-  connectionStatus.textContent = 'اتصال به اینترنت برقرار شد';
-  connectionStatus.className = 'connection-status online';
+  connectionStatus.textContent =
+    'اتصال به اینترنت برقرار شد';
+
+  connectionStatus.className =
+    'connection-status online';
+
   connectionStatus.style.display = 'block';
 
   setTimeout(function() {
@@ -777,32 +941,50 @@ function showOnline() {
   }, 3000);
 
   refreshAll();
+
 }
 
 
-/* بررسی وضعیت اینترنت */
+/* بررسی وضعیت اینترنت هنگام باز شدن سایت */
 if (!navigator.onLine) {
   showOffline();
 }
 
-window.addEventListener('offline', showOffline);
-window.addEventListener('online', showOnline);
+
+/* تشخیص قطع اینترنت */
+window.addEventListener('offline', function() {
+  showOffline();
+});
 
 
-/* بروزرسانی خودکار هر ۶۰ ثانیه */
+/* تشخیص وصل شدن اینترنت */
+window.addEventListener('online', function() {
+  showOnline();
+});
+
+
+/* =====================================
+   بروزرسانی خودکار هر ۶۰ ثانیه
+===================================== */
+
 setInterval(function() {
   refreshAll();
 }, 60000);
 
 
-/* ثبت Service Worker */
+/* =====================================
+   ثبت Service Worker
+===================================== */
+
 if ('serviceWorker' in navigator) {
 
   window.addEventListener('load', function() {
 
     navigator.serviceWorker.register('service-worker.js')
       .catch(function(error) {
+
         console.log('خطا در ثبت Service Worker:', error);
+
       });
 
   });
@@ -810,7 +992,10 @@ if ('serviceWorker' in navigator) {
 }
 
 
-/* بررسی ورود ذخیره‌شده */
+/* =====================================
+   بررسی ورود ذخیره‌شده
+===================================== */
+
 function checkSavedLogin() {
 
   const loggedIn =
@@ -820,14 +1005,20 @@ function checkSavedLogin() {
     localStorage.getItem('lg_parts_user_id');
 
   if (loggedIn === 'true' && savedUserId) {
+
     showWebsite();
+
   } else {
+
     loginScreen.style.display = 'flex';
     appContent.style.display = 'none';
+
   }
 
 }
 
+
+/* اجرای بررسی ورود */
 checkSavedLogin();
 
 </script>
