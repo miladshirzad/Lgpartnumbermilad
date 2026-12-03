@@ -6,14 +6,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf8f2">
+<meta name="description" content="LG Parts - فهرست قطعات و قیمت‌ها">
 
 <title>LG Parts | فهرست قطعات</title>
-
-<meta name="description" content="LG Parts - فهرست قطعات و قیمت‌ها">
 
 <link rel="manifest" href="manifest.json">
 
 <style>
+
+/* تنظیمات عمومی */
 * {
     box-sizing: border-box;
 }
@@ -26,7 +27,7 @@ body {
     color: #333;
 }
 
-/* سربرگ سایت */
+/* سربرگ */
 header {
     background: #f5edda;
     padding: 18px 15px;
@@ -40,7 +41,7 @@ header h1 {
     color: #49443a;
 }
 
-/* تاریخ و خروج */
+/* تاریخ و دکمه خروج */
 .top-tools {
     direction: ltr;
     display: flex;
@@ -73,114 +74,158 @@ header h1 {
     font-size: 12px;
 }
 
-.offline {
-    display: block !important;
+#networkStatus.offline {
+    display: block;
     background: #fbe8e6;
     color: #b3261e;
 }
 
-.online {
-    display: block !important;
+#networkStatus.online {
+    display: block;
     background: #e8f4e8;
     color: #28743a;
 }
 
 /* محتوای اصلی */
 .container {
+    width: 100%;
     max-width: 850px;
     margin: auto;
-    padding: 15px;
+    padding: 12px;
 }
 
-/* جدول قطعات */
+/* کادر جدول */
 .table-wrapper {
     width: 100%;
-    overflow-x: auto;
+    overflow: hidden;
     background: #fffdf8;
     border: 1px solid #eee8dc;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.025);
 }
 
+/* جدول قطعات */
 table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
-    min-width: 340px;
+    min-width: 0;
 }
 
+/* اندازه دقیق ستون‌ها */
+col.part-number-column {
+    width: 29%;
+}
+
+col.part-name-column {
+    width: 39%;
+}
+
+col.copy-column {
+    width: 13%;
+}
+
+col.price-column {
+    width: 19%;
+}
+
+/* عنوان ستون‌ها */
 thead {
     background: #f5f0e5;
 }
 
 th {
-    padding: 13px 8px;
-    font-size: 12px;
+    padding: 12px 3px;
+    font-size: 11px;
     font-weight: bold;
     color: #655d50;
-    white-space: nowrap;
     text-align: center;
+    white-space: nowrap;
 }
 
+/* سلول‌های جدول */
 td {
-    padding: 12px 8px;
+    padding: 11px 3px;
     border-top: 1px solid #f0ece4;
-    font-size: 13px;
+    font-size: 12px;
     text-align: center;
+    vertical-align: middle;
 }
 
 /* شماره قطعه */
 .part-number {
     direction: ltr;
-    font-size: 12px;
+    text-align: center;
+    font-size: 10px;
     color: #777;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* نام قطعه */
+/* نام قطعه: فقط یک خط */
 .part-name {
-    font-size: 14px;
+    font-size: 12px;
     color: #38342e;
     text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 5px;
+    padding-left: 5px;
 }
 
 /* ستون کپی */
 .copy-cell {
     text-align: center;
     vertical-align: middle;
-    width: 75px;
+    padding: 7px 1px;
 }
 
+/* دکمه کپی */
 .copy-button {
-    display: inline-flex;
+    display: flex;
     justify-content: center;
     align-items: center;
-    margin: auto;
+    margin: 0 auto;
+    min-width: 38px;
+    padding: 6px 3px;
     background: #eee7d9;
     color: #5b5143;
     border: 1px solid #e4dac9;
     border-radius: 7px;
-    padding: 7px 12px;
-    font-size: 11px;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 10px;
     cursor: pointer;
-    min-width: 48px;
 }
 
 .copy-button:active {
     background: #e2d7c5;
 }
 
-/* ستون قیمت - سمت راست */
+/* ستون قیمت: باریک و سمت راست */
 .price-cell {
     text-align: right;
     direction: rtl;
     white-space: nowrap;
-    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
     font-weight: bold;
     color: #514638;
-    min-width: 85px;
+    padding-right: 4px;
+    padding-left: 2px;
 }
 
-/* بخش خبرنامه */
+/* پیام‌های جدول */
+.empty-message {
+    text-align: center;
+    color: #aaa;
+    padding: 20px;
+    font-size: 12px;
+}
+
+/* خبرنامه */
 .news-section {
     margin-top: 15px;
 }
@@ -212,13 +257,6 @@ td {
     margin-top: 8px;
 }
 
-.empty-message {
-    text-align: center;
-    color: #aaa;
-    padding: 20px;
-    font-size: 12px;
-}
-
 /* پاورقی */
 footer {
     text-align: center;
@@ -229,6 +267,7 @@ footer {
 
 /* صفحه ورود */
 #loginScreen {
+    width: calc(100% - 30px);
     max-width: 360px;
     margin: 70px auto;
     padding: 25px;
@@ -284,6 +323,49 @@ footer {
 #appContent {
     display: none;
 }
+
+/* تنظیمات صفحه‌های خیلی باریک */
+@media (max-width: 360px) {
+
+    col.part-number-column {
+        width: 28%;
+    }
+
+    col.part-name-column {
+        width: 39%;
+    }
+
+    col.copy-column {
+        width: 13%;
+    }
+
+    col.price-column {
+        width: 20%;
+    }
+
+    .part-number {
+        font-size: 9px;
+    }
+
+    .part-name {
+        font-size: 11px;
+    }
+
+    .price-cell {
+        font-size: 11px;
+    }
+
+    .copy-button {
+        min-width: 34px;
+        font-size: 9px;
+    }
+
+    th {
+        font-size: 10px;
+    }
+
+}
+
 </style>
 </head>
 
@@ -321,9 +403,10 @@ footer {
 
 </div>
 
-<!-- محتوای سایت -->
+<!-- محتوای اصلی سایت -->
 <div id="appContent">
 
+    <!-- سربرگ -->
     <header>
 
         <h1>LG Parts | فهرست قطعات</h1>
@@ -349,6 +432,14 @@ footer {
 
             <table>
 
+                <!-- تعیین عرض ستون‌ها -->
+                <colgroup>
+                    <col class="part-number-column">
+                    <col class="part-name-column">
+                    <col class="copy-column">
+                    <col class="price-column">
+                </colgroup>
+
                 <thead>
                     <tr>
                         <th>شماره قطعه</th>
@@ -373,9 +464,7 @@ footer {
         </div>
 
         <!-- خبرنامه -->
-        <section class="news-section" id="newsSection">
-
-        </section>
+        <section class="news-section" id="newsSection"></section>
 
     </main>
 
@@ -414,7 +503,7 @@ function getPersianDate(date) {
 }
 
 
-/* نمایش زمان به‌روزرسانی */
+/* نمایش زمان دریافت اطلاعات */
 function updateRefreshTime() {
 
     if (!lastRefreshTime) return;
@@ -479,127 +568,113 @@ async function loadParts() {
 
     const table = document.getElementById("partsTable");
 
-    try {
+    const parts = await fetchJSON(PARTS_URL);
 
-        const parts = await fetchJSON(PARTS_URL);
+    if (!Array.isArray(parts)) {
+        throw new Error("ساختار اطلاعات قطعات نامعتبر است");
+    }
 
-        if (!Array.isArray(parts)) {
-            throw new Error("ساختار اطلاعات قطعات نامعتبر است");
-        }
+    parts.sort((a, b) => {
 
-        parts.sort((a, b) => {
+        return Number(a["Sort Order"] || 999999) -
+               Number(b["Sort Order"] || 999999);
 
-            return Number(a["Sort Order"] || 999999) -
-                   Number(b["Sort Order"] || 999999);
+    });
 
-        });
+    table.innerHTML = "";
 
-        table.innerHTML = "";
+    if (parts.length === 0) {
 
-        if (parts.length === 0) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty-message">
+                    قطعه‌ای ثبت نشده است
+                </td>
+            </tr>
+        `;
 
-            table.innerHTML = `
-                <tr>
-                    <td colspan="4" class="empty-message">
-                        قطعه‌ای ثبت نشده است
-                    </td>
-                </tr>
-            `;
-
-            return;
-
-        }
-
-        parts.forEach(part => {
-
-            const number = part["Part Number"] || "";
-            const name = part["Part Name"] || "";
-            const price = part["Price"] ?? part["قیمت"] ?? "";
-
-            const tr = document.createElement("tr");
-
-            const numberCell = document.createElement("td");
-            numberCell.className = "part-number";
-            numberCell.textContent = number;
-
-            const nameCell = document.createElement("td");
-            nameCell.className = "part-name";
-            nameCell.textContent = name;
-
-            /* ستون کپی قبل از قیمت */
-            const copyCell = document.createElement("td");
-            copyCell.className = "copy-cell";
-
-            const copyButton = document.createElement("button");
-            copyButton.className = "copy-button";
-            copyButton.textContent = "کپی";
-
-            copyButton.addEventListener("click", async () => {
-
-                try {
-
-                    await navigator.clipboard.writeText(String(number));
-
-                    copyButton.textContent = "کپی شد";
-
-                    setTimeout(() => {
-                        copyButton.textContent = "کپی";
-                    }, 1200);
-
-                } catch (error) {
-
-                    const input = document.createElement("textarea");
-                    input.value = String(number);
-                    document.body.appendChild(input);
-                    input.select();
-                    document.execCommand("copy");
-                    input.remove();
-
-                    copyButton.textContent = "کپی شد";
-
-                    setTimeout(() => {
-                        copyButton.textContent = "کپی";
-                    }, 1200);
-
-                }
-
-            });
-
-            copyCell.appendChild(copyButton);
-
-            /* ستون قیمت در آخر و سمت راست */
-            const priceCell = document.createElement("td");
-            priceCell.className = "price-cell";
-            priceCell.textContent = price;
-
-            tr.appendChild(numberCell);
-            tr.appendChild(nameCell);
-            tr.appendChild(copyCell);
-            tr.appendChild(priceCell);
-
-            table.appendChild(tr);
-
-        });
-
-    } catch (error) {
-
-        console.error("خطا در دریافت قطعات:", error);
-
-        if (!table.children.length) {
-
-            table.innerHTML = `
-                <tr>
-                    <td colspan="4" class="empty-message">
-                        دریافت اطلاعات قطعات ناموفق بود
-                    </td>
-                </tr>
-            `;
-
-        }
-
-        throw error;
+        return;
 
     }
+
+    parts.forEach(part => {
+
+        const number = part["Part Number"] || "";
+        const name = part["Part Name"] || "";
+        const price = part["Price"] ?? part["قیمت"] ?? "";
+
+        const tr = document.createElement("tr");
+
+        /* شماره قطعه */
+        const numberCell = document.createElement("td");
+        numberCell.className = "part-number";
+        numberCell.textContent = number;
+        numberCell.title = number;
+
+        /* نام قطعه */
+        const nameCell = document.createElement("td");
+        nameCell.className = "part-name";
+        nameCell.textContent = name;
+        nameCell.title = name;
+
+        /* دکمه کپی */
+        const copyCell = document.createElement("td");
+        copyCell.className = "copy-cell";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "copy-button";
+        copyButton.textContent = "کپی";
+
+        copyButton.addEventListener("click", async () => {
+
+            try {
+
+                await navigator.clipboard.writeText(String(number));
+
+                copyButton.textContent = "کپی شد";
+
+                setTimeout(() => {
+                    copyButton.textContent = "کپی";
+                }, 1200);
+
+            } catch (error) {
+
+                const input = document.createElement("textarea");
+
+                input.value = String(number);
+                document.body.appendChild(input);
+                input.select();
+
+                document.execCommand("copy");
+                input.remove();
+
+                copyButton.textContent = "کپی شد";
+
+                setTimeout(() => {
+                    copyButton.textContent = "کپی";
+                }, 1200);
+
+            }
+
+        });
+
+        copyCell.appendChild(copyButton);
+
+        /* قیمت */
+        const priceCell = document.createElement("td");
+        priceCell.className = "price-cell";
+        priceCell.textContent = price;
+        priceCell.title = price;
+
+        /* ترتیب دقیق ستون‌ها */
+        tr.appendChild(numberCell);
+        tr.appendChild(nameCell);
+        tr.appendChild(copyCell);
+        tr.appendChild(priceCell);
+
+        table.appendChild(tr);
+
+    });
 
 }
 
@@ -609,57 +684,43 @@ async function loadNews() {
 
     const section = document.getElementById("newsSection");
 
-    try {
+    const news = await fetchJSON(NEWS_URL);
 
-        const news = await fetchJSON(NEWS_URL);
-
-        if (!Array.isArray(news)) {
-            throw new Error("ساختار خبرنامه نامعتبر است");
-        }
-
-        section.innerHTML = "";
-
-        if (news.length === 0) {
-            return;
-        }
-
-        news.forEach(item => {
-
-            const card = document.createElement("div");
-            card.className = "news-card";
-
-            const title = document.createElement("div");
-            title.className = "news-title";
-            title.textContent = item["Title"] || "";
-
-            const description = document.createElement("div");
-            description.className = "news-description";
-            description.textContent = item["Description"] || "";
-
-            const date = document.createElement("div");
-            date.className = "news-date";
-            date.textContent = item["Date"] || "";
-
-            card.appendChild(title);
-            card.appendChild(description);
-            card.appendChild(date);
-
-            section.appendChild(card);
-
-        });
-
-    } catch (error) {
-
-        console.error("خطا در دریافت خبرنامه:", error);
-
-        throw error;
-
+    if (!Array.isArray(news)) {
+        throw new Error("ساختار خبرنامه نامعتبر است");
     }
+
+    section.innerHTML = "";
+
+    news.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "news-card";
+
+        const title = document.createElement("div");
+        title.className = "news-title";
+        title.textContent = item["Title"] || "";
+
+        const description = document.createElement("div");
+        description.className = "news-description";
+        description.textContent = item["Description"] || "";
+
+        const date = document.createElement("div");
+        date.className = "news-date";
+        date.textContent = item["Date"] || "";
+
+        card.appendChild(title);
+        card.appendChild(description);
+        card.appendChild(date);
+
+        section.appendChild(card);
+
+    });
 
 }
 
 
-/* به‌روزرسانی اطلاعات */
+/* به‌روزرسانی اطلاعات سایت */
 async function refreshData() {
 
     try {
@@ -674,14 +735,14 @@ async function refreshData() {
 
     } catch (error) {
 
-        console.error("به‌روزرسانی ناموفق بود:", error);
+        console.error("خطا در به‌روزرسانی:", error);
 
     }
 
 }
 
 
-/* بررسی اعتبار ورود */
+/* ورود کاربران */
 async function login() {
 
     const userId = document.getElementById("userId").value.trim();
@@ -730,7 +791,7 @@ async function login() {
 }
 
 
-/* نمایش سایت */
+/* نمایش سایت پس از ورود */
 function showApp() {
 
     document.getElementById("loginScreen").style.display = "none";
@@ -742,7 +803,7 @@ function showApp() {
 }
 
 
-/* بررسی ورود ذخیره‌شده */
+/* بررسی ورود قبلی */
 function checkSavedLogin() {
 
     const loggedIn = localStorage.getItem(LOGIN_KEY);
@@ -792,7 +853,7 @@ setInterval(() => {
 checkSavedLogin();
 
 
-/* ثبت سرویس‌ورکر برای PWA */
+/* ثبت سرویس‌ورکر برای نصب برنامه */
 if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", () => {
