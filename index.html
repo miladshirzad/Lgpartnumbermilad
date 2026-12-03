@@ -15,344 +15,275 @@
 <meta name="description" content="LG Parts - فهرست قطعات و قیمت‌ها">
 
 <!-- عنوان سایت -->
-<title>LG Parts</title>
+<title>LG Parts | فهرست قطعات</title>
 
-<!-- اتصال فایل تنظیمات برنامه نصب‌شدنی -->
-<link rel="manifest" href="./manifest.json">
-
-<!-- آیکون اختصاصی برنامه -->
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<!-- معرفی فایل‌های PWA -->
+<link rel="manifest" href="manifest.json">
 
 <style>
 
-/* تنظیمات عمومی تمام عناصر */
-*{
-  box-sizing:border-box;
+/* تنظیمات کلی صفحه */
+* {
+  box-sizing: border-box;
 }
 
-/* تنظیمات اصلی صفحه */
-body{
-  margin:0;
-  padding:18px;
-  background:#f4f5f7;
-  color:#222;
-  font-family:Tahoma,Arial,sans-serif;
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f5f5f5;
+  color: #222;
 }
 
-/* ---------------------------------------
-   بخش اول: طراحی صفحه ورود کاربران
---------------------------------------- */
-
-/* کادر اصلی ورود */
-#login-screen{
-  max-width:380px;
-  margin:70px auto;
-  padding:25px;
-  background:#fff;
-  border-radius:14px;
-  box-shadow:0 4px 20px #0000000d;
-  text-align:center;
+/* صفحه ورود */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
 
-/* عنوان صفحه ورود */
-#login-screen h2{
-  margin:5px 0 22px;
-  font-size:21px;
+.login-box {
+  width: 100%;
+  max-width: 360px;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.10);
+  text-align: center;
 }
 
-/* کادرهای ورود شناسه و رمز */
-.login-input{
-  width:100%;
-  padding:13px;
-  margin:8px 0;
-  border:1px solid #ddd;
-  border-radius:8px;
-  font-size:16px;
-  font-family:Tahoma,Arial,sans-serif;
-  text-align:center;
+.login-box h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+  color: #202124;
 }
 
-/* دکمه ورود */
-#login-button{
-  width:100%;
-  padding:13px;
-  margin-top:12px;
-  border:0;
-  border-radius:8px;
-  background:#202124;
-  color:white;
-  font-size:15px;
-  cursor:pointer;
+.login-box input {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 14px;
+  text-align: center;
+  direction: ltr;
 }
 
-/* ظاهر دکمه هنگام بررسی اطلاعات */
-#login-button:disabled{
-  opacity:.6;
-  cursor:wait;
+.login-box button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  background: #202124;
+  color: white;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-/* پیام خطا یا وضعیت ورود */
-#login-message{
-  margin-top:14px;
-  font-size:13px;
-  color:#a12622;
-  line-height:1.8;
+.login-message {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #c62828;
+  line-height: 1.8;
 }
 
-/* ---------------------------------------
-   بخش دوم: مخفی کردن محتوای سایت
-   تا زمانی که ورود موفق انجام نشده است
---------------------------------------- */
-
-#app-content{
-  display:none;
+/* محتوای اصلی سایت */
+#app-content {
+  display: none;
 }
 
-/* ---------------------------------------
-   بخش سوم: طراحی محتوای اصلی سایت
---------------------------------------- */
-
-/* کادر اصلی سایت */
-main{
-  max-width:850px;
-  margin:6px auto;
-  background:#fff;
-  border-radius:14px;
-  overflow:hidden;
-  box-shadow:0 4px 20px #0000000d;
+/* سربرگ سایت */
+header {
+  background: #202124;
+  color: white;
+  padding: 18px 12px;
+  text-align: center;
 }
 
-/* عنوان اصلی سایت */
-h1{
-  font-size:20px;
-  margin:0;
-  padding:20px;
-  text-align:center;
+header h1 {
+  margin: 0;
+  font-size: 20px;
 }
 
-/* کادر نگهدارنده جدول */
-.table-wrap{
-  width:100%;
-  overflow-x:auto;
+/* نوار تاریخ و خروج */
+.top-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  gap: 8px;
+  background: #202124;
 }
 
-/* تنظیمات کلی جدول قطعات */
-table{
-  width:100%;
-  border-collapse:collapse;
-  table-layout:fixed;
-  direction:rtl;
+/* تاریخ آخرین بروزرسانی */
+.update-time {
+  text-align: left;
+  direction: rtl;
+  color: #b5b5b5;
+  font-size: 9px;
+  font-weight: normal;
 }
 
-/* عنوان ستون‌های جدول */
-th{
-  background:#e8c45b;
-  color:#222;
-  font-size:15px;
-  padding:13px 4px;
-  border:1px solid #d5b44e;
-  text-align:center;
+/* دکمه خروج */
+#logout-button {
+  border: 0;
+  background: #f3e5e5;
+  color: #a12622;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 10px;
+  cursor: pointer;
 }
 
-/* سلول‌های اطلاعات قطعات */
-td{
-  padding:10px 4px;
-  border:1px solid #dedede;
-  font-size:14px;
-  vertical-align:middle;
+/* وضعیت اتصال اینترنت */
+.connection-status {
+  display: none;
+  text-align: center;
+  padding: 8px;
+  font-size: 11px;
+  color: #a12622;
+  background: #fff0f0;
 }
 
-/* تعیین عرض هر ستون */
-th:nth-child(1),td:nth-child(1){width:32%}
-th:nth-child(2),td:nth-child(2){width:13%}
-th:nth-child(3),td:nth-child(3){width:35%}
-th:nth-child(4),td:nth-child(4){width:20%}
-
-/* تنظیم نمایش پارت نامبر از چپ به راست */
-.code-column{
-  text-align:center;
-  direction:ltr;
+.connection-status.online {
+  color: #267342;
+  background: #effaf1;
 }
 
-/* ظاهر نوشته پارت نامبر */
-.code{
-  display:block;
-  width:100%;
-  font-family:Arial,sans-serif;
-  font-size:12px;
-  font-weight:bold;
-  white-space:nowrap;
-  overflow:hidden;
-  text-align:center;
-  direction:ltr;
+/* بخش‌های اصلی */
+.container {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 12px;
 }
 
-/* تنظیم ستون دکمه کپی */
-.copy-column{
-  text-align:center;
+.section-title {
+  font-size: 15px;
+  margin: 18px 0 12px;
+  color: #202124;
 }
 
-/* طراحی دکمه کپی */
-.copy{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:38px;
-  min-width:38px;
-  height:31px;
-  border:0;
-  border-radius:7px;
-  background:#f0e2b7;
-  font-size:12px;
-  cursor:pointer;
-  color:#342a10;
-  padding:0;
+/* جدول قطعات */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
-/* رنگ دکمه بعد از کپی موفق */
-.copy.done{
-  background:#d9efdf;
-  color:#155724;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 320px;
 }
 
-/* تنظیم نمایش نام قطعه */
-.name-column{
-  text-align:right;
-  overflow-wrap:anywhere;
-  line-height:1.55;
+th {
+  background: #eeeeee;
+  color: #333;
+  font-size: 12px;
+  padding: 12px 8px;
+  white-space: nowrap;
 }
 
-/* تنظیم نمایش قیمت */
-.price-column{
-  text-align:center;
-  direction:rtl;
-  font-size:13px;
-  font-weight:bold;
-  white-space:normal;
-  overflow-wrap:anywhere;
+td {
+  border-bottom: 1px solid #eeeeee;
+  padding: 11px 8px;
+  font-size: 12px;
+  text-align: center;
 }
 
-/* پیام‌های وضعیت دریافت اطلاعات */
-.status{
-  padding:18px;
-  text-align:center;
-  color:#555;
-  font-size:14px;
+tr:last-child td {
+  border-bottom: none;
 }
 
-/* رنگ پیام خطا */
-.status.error{
-  color:#a12622;
+/* دکمه کپی */
+.copy-button {
+  border: none;
+  background: #e8eef8;
+  color: #24549a;
+  border-radius: 5px;
+  padding: 5px 9px;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 10px;
+  cursor: pointer;
 }
 
-/* ---------------------------------------
-   بخش چهارم: طراحی خبرنامه
---------------------------------------- */
-
-/* کادر اصلی خبرنامه */
-.news-panel{
-  margin:18px 14px 16px;
-  padding:15px 16px;
-  border:1px solid #eadcae;
-  border-radius:10px;
-  background:#fffdf6;
-  text-align:right;
-  color:#333;
+/* بخش اخبار */
+.news-box {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
-/* عنوان خبرنامه */
-.news-heading{
-  font-size:17px;
-  font-weight:bold;
-  margin-bottom:12px;
+.news-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #eeeeee;
 }
 
-/* کادر هر خبر */
-.news-item{
-  padding:11px 0;
-  border-top:1px solid #eee4c9;
+.news-item:last-child {
+  border-bottom: none;
 }
 
-/* عنوان هر خبر */
-.news-title{
-  font-weight:bold;
-  font-size:14px;
-  margin-bottom:7px;
+.news-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
 }
 
-/* متن توضیحات خبر */
-.news-description{
-  font-size:13px;
-  line-height:1.8;
-  font-weight:normal;
-  white-space:pre-wrap;
+.news-description {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #555;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-/* تاریخ انتشار خبر */
-.news-date{
-  font-size:11px;
-  color:#888;
-  margin-top:7px;
+.news-date {
+  font-size: 10px;
+  color: #999;
+  margin-top: 7px;
 }
 
-/* ---------------------------------------
-   بخش پنجم: تنظیمات نمایش در موبایل
---------------------------------------- */
+/* پیام‌های وضعیت */
+.loading-message,
+.empty-message {
+  padding: 15px;
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+}
 
-@media(max-width:480px){
+/* پایین صفحه */
+footer {
+  text-align: center;
+  padding: 18px 10px;
+  color: #aaa;
+  font-size: 10px;
+}
 
-  body{
-    padding:8px;
+/* تنظیم نمایش در موبایل */
+@media (max-width: 480px) {
+  header h1 {
+    font-size: 18px;
   }
 
-  #login-screen{
-    margin:50px auto;
-    padding:20px;
+  .container {
+    padding: 9px;
   }
 
-  main{
-    margin:6px auto;
-    border-radius:10px;
+  th,
+  td {
+    padding: 10px 6px;
+    font-size: 11px;
   }
-
-  h1{
-    font-size:19px;
-    padding:16px;
-  }
-
-  th{
-    font-size:12px;
-    padding:11px 2px;
-  }
-
-  td{
-    font-size:12px;
-    padding:9px 2px;
-  }
-
-  .code{
-    font-size:10px;
-    letter-spacing:-.3px;
-  }
-
-  .copy{
-    width:34px;
-    min-width:34px;
-    height:29px;
-    font-size:11px;
-  }
-
-  .price-column{
-    font-size:11px;
-  }
-
-  .news-panel{
-    margin:14px 8px;
-    padding:13px;
-  }
-
 }
 
 </style>
@@ -360,80 +291,98 @@ th:nth-child(4),td:nth-child(4){width:20%}
 
 <body>
 
-<!-- ---------------------------------------
-     بخش ششم: صفحه ورود کاربران
----------------------------------------- -->
+<!-- ================================== -->
+<!-- بخش ورود کاربران -->
+<!-- ================================== -->
 
-<section id="login-screen">
+<div id="login-screen" class="login-screen">
 
-  <!-- عنوان صفحه ورود -->
-  <h2>ورود به LG Parts</h2>
+  <div class="login-box">
 
-  <!-- دریافت شناسه کاربری کارمند -->
-  <input
-    id="user-id"
-    class="login-input"
-    type="text"
-    placeholder="شناسه کاربری"
-    autocomplete="username"
-    dir="ltr"
-  >
+    <h2>ورود به سامانه LG Parts</h2>
 
-  <!-- دریافت رمز عبور کارمند -->
-  <input
-    id="user-password"
-    class="login-input"
-    type="password"
-    placeholder="رمز عبور"
-    autocomplete="current-password"
-    dir="ltr"
-  >
+    <!-- کد پرسنلی -->
+    <input
+      type="text"
+      id="user-id"
+      placeholder="کد پرسنلی"
+      autocomplete="username"
+    >
 
-  <!-- دکمه بررسی اطلاعات ورود -->
-  <button id="login-button" type="button">
-    ورود به سامانه
-  </button>
+    <!-- رمز عبور -->
+    <input
+      type="password"
+      id="user-password"
+      placeholder="رمز عبور"
+      autocomplete="current-password"
+    >
 
-  <!-- محل نمایش پیام‌های ورود -->
-  <div id="login-message"></div>
+    <!-- دکمه ورود -->
+    <button id="login-button" type="button">
+      ورود به سامانه
+    </button>
 
-</section>
+    <!-- پیام خطا یا موفقیت -->
+    <div id="login-message" class="login-message"></div>
+
+  </div>
+
+</div>
 
 
-<!-- ---------------------------------------
-     بخش هفتم: محتوای اصلی سایت
-     این قسمت فقط پس از ورود نمایش داده می‌شود
----------------------------------------- -->
+<!-- ================================== -->
+<!-- محتوای اصلی سایت -->
+<!-- ================================== -->
 
 <div id="app-content">
 
-  <!-- شروع محتوای اصلی سایت -->
-  <main>
-
-    <!-- عنوان بالای صفحه -->
+  <!-- سربرگ -->
+  <header>
     <h1>LG Parts | فهرست قطعات</h1>
+  </header>
 
-    <!-- جدول نمایش قطعات -->
-    <div class="table-wrap">
+  <!-- تاریخ آخرین بروزرسانی و خروج -->
+  <div class="top-tools">
+
+    <div id="update-time" class="update-time">
+      آخرین بروزرسانی: در انتظار دریافت اطلاعات
+    </div>
+
+    <button id="logout-button" type="button">
+      خروج
+    </button>
+
+  </div>
+
+  <!-- وضعیت اتصال اینترنت -->
+  <div id="connection-status" class="connection-status"></div>
+
+
+  <!-- محتوای صفحه -->
+  <main class="container">
+
+    <!-- جدول قطعات -->
+    <h2 class="section-title">فهرست قطعات و قیمت‌ها</h2>
+
+    <div class="table-wrapper">
 
       <table>
 
-        <!-- عنوان ستون‌های جدول -->
         <thead>
           <tr>
-            <th>پارت نامبر</th>
-            <th>کپی</th>
+            <th>ردیف</th>
+            <th>شماره قطعه</th>
             <th>نام قطعه</th>
             <th>قیمت</th>
+            <th>کپی</th>
           </tr>
         </thead>
 
-        <!-- اطلاعات قطعات از فایل parts.json اینجا قرار می‌گیرند -->
         <tbody id="parts-body">
 
           <tr>
-            <td class="status" colspan="4">
-              در حال دریافت قطعات...
+            <td colspan="5" class="loading-message">
+              در حال دریافت اطلاعات قطعات...
             </td>
           </tr>
 
@@ -443,524 +392,604 @@ th:nth-child(4),td:nth-child(4){width:20%}
 
     </div>
 
-    <!-- بخش نمایش خبرنامه -->
-    <section class="news-panel">
 
-      <!-- عنوان خبرنامه -->
-      <div class="news-heading">اخبار مهم</div>
+    <!-- بخش اخبار -->
+    <h2 class="section-title">اخبار و اطلاعیه‌ها</h2>
 
-      <!-- اخبار دریافتی از فایل news.json اینجا قرار می‌گیرند -->
-      <div id="news-list">
+    <div id="news-list" class="news-box">
 
-        <div class="status">
-          در حال دریافت اخبار...
-        </div>
-
+      <div class="loading-message">
+        در حال دریافت اخبار...
       </div>
 
-    </section>
+    </div>
 
   </main>
+
+
+  <!-- پایین صفحه -->
+  <footer>
+    Powered by m.sh
+  </footer>
 
 </div>
 
 
 <script>
 
-/* ---------------------------------------
-   بخش هشتم: انتخاب عناصر صفحه
---------------------------------------- */
+/* ==========================================
+   معرفی عناصر صفحه
+========================================== */
 
-// انتخاب کادر نمایش قطعات
-const tbody = document.getElementById('parts-body');
-
-// انتخاب صفحه ورود
 const loginScreen = document.getElementById('login-screen');
-
-// انتخاب محتوای اصلی سایت
 const appContent = document.getElementById('app-content');
 
-// انتخاب کادر شناسه کاربری
 const userIdInput = document.getElementById('user-id');
-
-// انتخاب کادر رمز عبور
 const passwordInput = document.getElementById('user-password');
 
-// انتخاب دکمه ورود
 const loginButton = document.getElementById('login-button');
-
-// انتخاب محل نمایش پیام ورود
 const loginMessage = document.getElementById('login-message');
 
+const logoutButton = document.getElementById('logout-button');
 
-/* ---------------------------------------
-   بخش نهم: جلوگیری از ورود کد HTML ناخواسته
---------------------------------------- */
+const partsBody = document.getElementById('parts-body');
+const newsList = document.getElementById('news-list');
 
-// این تابع اطلاعات دریافتی را برای نمایش امن می‌کند
-function escapeHtml(value){
-
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-
-  })[char]);
-
-}
+const updateTime = document.getElementById('update-time');
+const connectionStatus = document.getElementById('connection-status');
 
 
-/* ---------------------------------------
-   بخش دهم: بررسی اطلاعات کاربران
---------------------------------------- */
+/* ==========================================
+   آدرس فایل‌های اطلاعاتی
+========================================== */
 
-// دریافت اطلاعات کاربران از فایل users.json
-async function checkLogin(userId,password){
+const PARTS_URL = 'parts.json';
+const NEWS_URL = 'news.json';
+const USERS_URL = 'users.json';
 
-  // دریافت آخرین نسخه اطلاعات کاربران
+
+/* ==========================================
+   تابع دریافت اطلاعات از فایل JSON
+   جلوگیری از نمایش اطلاعات قدیمی مرورگر
+========================================== */
+
+async function fetchJSON(url) {
+
   const response = await fetch(
-    './users.json?update=' + Date.now(),
-    {cache:'no-store'}
+    url + '?t=' + Date.now(),
+    {
+      cache: 'no-store'
+    }
   );
 
-  // بررسی موفقیت دریافت فایل
-  if(!response.ok){
-    throw new Error('دریافت اطلاعات کاربران ناموفق بود');
+  if (!response.ok) {
+    throw new Error('خطا در دریافت اطلاعات');
   }
 
-  // تبدیل اطلاعات JSON به داده قابل استفاده
-  const users = await response.json();
-
-  // بررسی اینکه اطلاعات به شکل آرایه باشند
-  if(!Array.isArray(users)){
-    throw new Error('ساختار فایل کاربران صحیح نیست');
-  }
-
-  // پیدا کردن کاربر با شناسه و رمز واردشده
-  const matchedUser = users.find(user => {
-
-    const savedId = String(user['User ID'] ?? '').trim();
-    const savedPassword = String(user['Password'] ?? '').trim();
-    const active = String(user['Active'] ?? '').trim();
-
-    // فقط کاربران فعال اجازه ورود دارند
-    return (
-      savedId === userId &&
-      savedPassword === password &&
-      active === '1'
-    );
-
-  });
-
-  // اعلام نتیجه بررسی
-  return matchedUser || null;
+  return await response.json();
 
 }
 
 
-/* ---------------------------------------
-   بخش یازدهم: انجام عملیات ورود
---------------------------------------- */
+/* ==========================================
+   بررسی اطلاعات ورود کاربر
+========================================== */
 
-// این تابع هنگام کلیک روی دکمه ورود اجرا می‌شود
-async function login(){
+async function loginUser() {
 
-  // دریافت شناسه واردشده
   const userId = userIdInput.value.trim();
-
-  // دریافت رمز واردشده
   const password = passwordInput.value.trim();
 
-  // بررسی خالی نبودن اطلاعات
-  if(!userId || !password){
+  if (!userId || !password) {
 
     loginMessage.textContent =
-      'لطفاً شناسه کاربری و رمز عبور را وارد کنید.';
+      'لطفاً کد پرسنلی و رمز عبور را وارد کنید.';
 
     return;
 
   }
 
-  // غیرفعال کردن دکمه تا پایان بررسی
   loginButton.disabled = true;
-
   loginButton.textContent = 'در حال بررسی...';
 
   loginMessage.textContent = '';
 
-  try{
+  try {
 
-    // بررسی شناسه و رمز با اطلاعات کاربران
-    const user = await checkLogin(userId,password);
+    const users = await fetchJSON(USERS_URL);
 
-    // اگر اطلاعات اشتباه بود
-    if(!user){
+    const foundUser = users.find(user => {
+
+      return (
+        String(user['User ID']).trim() === userId &&
+        String(user['Password']).trim() === password &&
+        String(user['Active']).trim() === '1'
+      );
+
+    });
+
+    if (foundUser) {
+
+      /* ذخیره وضعیت ورود در همین مرورگر */
+      localStorage.setItem('lg_parts_logged_in', 'true');
+
+      localStorage.setItem('lg_parts_user_id', userId);
+
+      loginMessage.textContent = '';
+
+      showWebsite();
+
+    } else {
 
       loginMessage.textContent =
-        'شناسه یا رمز عبور اشتباه است، یا حساب کاربری غیرفعال شده است.';
-
-      return;
+        'کد پرسنلی یا رمز عبور اشتباه است، یا حساب غیرفعال شده است.';
 
     }
 
-    // ذخیره وضعیت ورود در همین مرورگر
-    // با بستن مرورگر نیز ورود باقی می‌ماند
-    localStorage.setItem(
-      'lg_parts_logged_in',
-      'true'
-    );
+  } catch (error) {
 
-    // ذخیره شناسه کاربر واردشده
-    localStorage.setItem(
-      'lg_parts_user_id',
-      userId
-    );
-
-    // نمایش سایت پس از ورود موفق
-    showWebsite();
-
-  }catch(error){
-
-    // ثبت خطا در کنسول مرورگر
-    console.error(error);
-
-    // نمایش خطای دریافت اطلاعات کاربران
     loginMessage.textContent =
-      'ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.';
-
-  }finally{
-
-    // فعال کردن دوباره دکمه ورود
-    loginButton.disabled = false;
-
-    loginButton.textContent = 'ورود به سامانه';
+      'دریافت اطلاعات کاربران ناموفق بود. اتصال اینترنت را بررسی کنید.';
 
   }
+
+  loginButton.disabled = false;
+  loginButton.textContent = 'ورود به سامانه';
 
 }
 
 
-/* ---------------------------------------
-   بخش دوازدهم: نمایش سایت پس از ورود
---------------------------------------- */
+/* ==========================================
+   نمایش سایت پس از ورود موفق
+========================================== */
 
-// این تابع صفحه ورود را مخفی و سایت را نمایش می‌دهد
-function showWebsite(){
+function showWebsite() {
 
   loginScreen.style.display = 'none';
-
   appContent.style.display = 'block';
 
-  // دریافت قطعات و اخبار بعد از ورود موفق
   refreshAll();
 
 }
 
 
-/* ---------------------------------------
-   بخش سیزدهم: دریافت قطعات و قیمت‌ها
---------------------------------------- */
+/* ==========================================
+   بررسی ورود ذخیره‌شده
+   اگر قبلاً وارد شده باشد، دوباره رمز نمی‌خواهد
+========================================== */
 
-// دریافت اطلاعات از parts.json
-async function loadParts(){
+function checkSavedLogin() {
 
-  try{
+  const loggedIn =
+    localStorage.getItem('lg_parts_logged_in');
 
-    // دریافت اطلاعات جدید از فایل قطعات
-    const response = await fetch(
-      './parts.json?update=' + Date.now(),
-      {cache:'no-store'}
-    );
+  const savedUserId =
+    localStorage.getItem('lg_parts_user_id');
 
-    // بررسی موفقیت دریافت فایل
-    if(!response.ok){
-      throw new Error('دریافت قطعات ناموفق بود');
-    }
+  if (loggedIn === 'true' && savedUserId) {
 
-    // تبدیل اطلاعات JSON به داده قابل استفاده
-    const parts = await response.json();
+    showWebsite();
 
-    // بررسی ساختار اطلاعات
-    if(!Array.isArray(parts)){
-      throw new Error('ساختار اطلاعات قطعات صحیح نیست');
-    }
+  } else {
 
-    // مرتب‌سازی قطعات بر اساس ترتیب ثبت‌شده
-    parts.sort((a,b) =>
-      Number(a['Sort Order'] ?? 0) -
-      Number(b['Sort Order'] ?? 0)
-    );
-
-    // حذف ردیف‌هایی که نام و پارت نامبر ندارند
-    const visibleParts = parts.filter(part =>
-
-      String(part['Part Number'] ?? '').trim() ||
-      String(part['Part Name'] ?? '').trim()
-
-    );
-
-    // اگر قطعه‌ای وجود نداشت
-    if(!visibleParts.length){
-
-      tbody.innerHTML =
-        '<tr><td class="status" colspan="4">قطعه‌ای ثبت نشده است.</td></tr>';
-
-      return;
-
-    }
-
-    // ساخت ردیف‌های جدول از اطلاعات دریافتی
-    tbody.innerHTML = visibleParts.map(part => {
-
-      // خواندن پارت نامبر
-      const code = String(
-        part['Part Number'] ?? ''
-      ).trim();
-
-      // خواندن نام قطعه
-      const name = String(
-        part['Part Name'] ?? ''
-      ).trim();
-
-      // خواندن قیمت از فایل JSON
-      const price = String(
-        part['Price'] ?? part['قیمت'] ?? ''
-      ).trim();
-
-      // نمایش اطلاعات هر قطعه
-      return `
-
-        <tr>
-
-          <!-- ستون پارت نامبر -->
-          <td class="code-column">
-
-            <span class="code" dir="ltr">
-              ${escapeHtml(code)}
-            </span>
-
-          </td>
-
-          <!-- ستون دکمه کپی -->
-          <td class="copy-column">
-
-            <button class="copy" type="button"
-              data-copy="${escapeHtml(code)}">
-
-              کپی
-
-            </button>
-
-          </td>
-
-          <!-- ستون نام قطعه -->
-          <td class="name-column">
-            ${escapeHtml(name)}
-          </td>
-
-          <!-- ستون قیمت -->
-          <td class="price-column">
-            ${escapeHtml(price)}
-          </td>
-
-        </tr>
-
-      `;
-
-    }).join('');
-
-  }catch(error){
-
-    // ثبت خطا در کنسول مرورگر
-    console.error(error);
-
-    // نمایش پیام خطا در جدول
-    tbody.innerHTML =
-      '<tr><td class="status error" colspan="4">دریافت اطلاعات ناموفق بود.</td></tr>';
+    loginScreen.style.display = 'flex';
+    appContent.style.display = 'none';
 
   }
 
 }
 
 
-/* ---------------------------------------
-   بخش چهاردهم: عملکرد دکمه کپی پارت نامبر
---------------------------------------- */
+/* ==========================================
+   خروج از حساب کاربری
+========================================== */
 
-// تشخیص کلیک روی دکمه کپی در جدول قطعات
-tbody.addEventListener('click',async event => {
+logoutButton.addEventListener('click', function() {
 
-  // تشخیص اینکه کاربر روی دکمه کپی کلیک کرده است
-  const button = event.target.closest('.copy');
+  localStorage.removeItem('lg_parts_logged_in');
+  localStorage.removeItem('lg_parts_user_id');
 
-  if(!button) return;
+  appContent.style.display = 'none';
+  loginScreen.style.display = 'flex';
 
-  // دریافت پارت نامبر مربوط به همان ردیف
-  const value = button.dataset.copy || '';
+  userIdInput.value = '';
+  passwordInput.value = '';
 
-  try{
+  loginMessage.textContent = '';
 
-    // کپی کردن پارت نامبر در حافظه گوشی
-    await navigator.clipboard.writeText(value);
+  loginButton.disabled = false;
+  loginButton.textContent = 'ورود به سامانه';
 
-  }catch(error){
-
-    // روش جایگزین برای مرورگرهایی که Clipboard را پشتیبانی نمی‌کنند
-    const input = document.createElement('textarea');
-
-    input.value = value;
-    input.style.position = 'fixed';
-    input.style.opacity = '0';
-
-    document.body.appendChild(input);
-
-    input.select();
-
-    document.execCommand('copy');
-
-    input.remove();
-
-  }
-
-  // نمایش علامت تأیید بعد از کپی
-  button.textContent = '✓';
-
-  button.classList.add('done');
-
-  // بازگشت دکمه به حالت اولیه بعد از ۱.۴ ثانیه
-  setTimeout(()=>{
-
-    button.textContent = 'کپی';
-
-    button.classList.remove('done');
-
-  },1400);
+  window.scrollTo(0, 0);
 
 });
 
 
-/* ---------------------------------------
-   بخش پانزدهم: دریافت اخبار از news.json
---------------------------------------- */
+/* ==========================================
+   ورود با کلیک روی دکمه
+========================================== */
 
-// دریافت اخبار ثبت‌شده در SeaTable
-async function loadNews(){
+loginButton.addEventListener('click', loginUser);
 
-  // انتخاب محل نمایش خبرها
-  const newsList = document.getElementById('news-list');
 
-  try{
+/* ==========================================
+   ورود با کلید Enter
+========================================== */
 
-    // دریافت آخرین نسخه فایل اخبار
-    const response = await fetch(
-      './news.json?update=' + Date.now(),
-      {cache:'no-store'}
-    );
+passwordInput.addEventListener('keydown', function(event) {
 
-    // بررسی موفقیت دریافت فایل
-    if(!response.ok){
-      throw new Error('دریافت اخبار ناموفق بود');
+  if (event.key === 'Enter') {
+    loginUser();
+  }
+
+});
+
+userIdInput.addEventListener('keydown', function(event) {
+
+  if (event.key === 'Enter') {
+    passwordInput.focus();
+  }
+
+});
+
+
+/* ==========================================
+   جلوگیری از نمایش کد HTML ناخواسته
+========================================== */
+
+function escapeHtml(value) {
+
+  return String(value ?? '').replace(/[&<>"']/g, function(char) {
+
+    const replacements = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+
+    return replacements[char];
+
+  });
+
+}
+
+
+/* ==========================================
+   دریافت و نمایش قطعات
+========================================== */
+
+async function loadParts() {
+
+  const parts = await fetchJSON(PARTS_URL);
+
+  partsBody.innerHTML = '';
+
+  if (!Array.isArray(parts) || parts.length === 0) {
+
+    partsBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-message">
+          هیچ قطعه‌ای ثبت نشده است.
+        </td>
+      </tr>
+    `;
+
+    return;
+
+  }
+
+  parts.forEach(function(part, index) {
+
+    const partNumber = part['Part Number'] ?? '';
+    const partName = part['Part Name'] ?? '';
+
+    const price =
+      part['Price'] ??
+      part['قیمت'] ??
+      '';
+
+    const row = document.createElement('tr');
+
+    row.innerHTML = `
+      <td>${index + 1}</td>
+
+      <td>${escapeHtml(partNumber)}</td>
+
+      <td>${escapeHtml(partName)}</td>
+
+      <td>${escapeHtml(price)}</td>
+
+      <td>
+        <button
+          class="copy-button"
+          type="button"
+          data-copy="${escapeHtml(partNumber)}"
+        >
+          کپی
+        </button>
+      </td>
+    `;
+
+    partsBody.appendChild(row);
+
+  });
+
+}
+
+
+/* ==========================================
+   کپی شماره قطعه
+========================================== */
+
+partsBody.addEventListener('click', async function(event) {
+
+  const button = event.target.closest('.copy-button');
+
+  if (!button) return;
+
+  const value = button.getAttribute('data-copy');
+
+  try {
+
+    await navigator.clipboard.writeText(value);
+
+    button.textContent = 'کپی شد';
+
+    setTimeout(function() {
+      button.textContent = 'کپی';
+    }, 1500);
+
+  } catch (error) {
+
+    button.textContent = 'خطا';
+
+    setTimeout(function() {
+      button.textContent = 'کپی';
+    }, 1500);
+
+  }
+
+});
+
+
+/* ==========================================
+   دریافت و نمایش اخبار
+========================================== */
+
+async function loadNews() {
+
+  const news = await fetchJSON(NEWS_URL);
+
+  newsList.innerHTML = '';
+
+  if (!Array.isArray(news) || news.length === 0) {
+
+    newsList.innerHTML = `
+      <div class="empty-message">
+        خبری برای نمایش وجود ندارد.
+      </div>
+    `;
+
+    return;
+
+  }
+
+  news.forEach(function(item) {
+
+    const title = item['Title'] ?? '';
+    const description = item['Description'] ?? '';
+    const date = item['Date'] ?? '';
+
+    const newsItem = document.createElement('div');
+
+    newsItem.className = 'news-item';
+
+    newsItem.innerHTML = `
+
+      <div class="news-title">
+        ${escapeHtml(title)}
+      </div>
+
+      <div class="news-description">
+        ${escapeHtml(description)}
+      </div>
+
+      <div class="news-date">
+        ${escapeHtml(date)}
+      </div>
+
+    `;
+
+    newsList.appendChild(newsItem);
+
+  });
+
+}
+
+
+/* ==========================================
+   نمایش تاریخ و ساعت شمسی آخرین بروزرسانی
+========================================== */
+
+function updateLastRefreshTime() {
+
+  const now = new Date();
+
+  const formattedDate = new Intl.DateTimeFormat(
+    'fa-IR',
+    {
+      calendar: 'persian',
+      numberingSystem: 'arab',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }
+  ).format(now);
+
+  updateTime.textContent =
+    'آخرین بروزرسانی: ' + formattedDate;
+
+}
+
+
+/* ==========================================
+   بروزرسانی قطعات و اخبار
+========================================== */
+
+async function refreshAll() {
+
+  /* فقط زمانی اطلاعات را دریافت کن که کاربر وارد شده باشد */
+  if (localStorage.getItem('lg_parts_logged_in') !== 'true') {
+    return;
+  }
+
+  const results = await Promise.allSettled([
+    loadParts(),
+    loadNews()
+  ]);
+
+  const partsLoaded = results[0].status === 'fulfilled';
+  const newsLoaded = results[1].status === 'fulfilled';
+
+  if (partsLoaded && newsLoaded) {
+
+    updateLastRefreshTime();
+
+  } else {
+
+    if (!partsLoaded) {
+
+      partsBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty-message">
+            دریافت اطلاعات قطعات ناموفق بود.
+          </td>
+        </tr>
+      `;
+
     }
 
-    // تبدیل JSON به اطلاعات قابل استفاده
-    const news = await response.json();
+    if (!newsLoaded) {
 
-    // بررسی ساختار اطلاعات
-    if(!Array.isArray(news)){
-      throw new Error('ساختار اخبار صحیح نیست');
-    }
-
-    // حذف خبرهای کاملاً خالی و مرتب‌سازی بر اساس تاریخ
-    const visibleNews = news
-
-      .filter(item =>
-
-        String(item['Title'] ?? '').trim() ||
-        String(item['Description'] ?? '').trim()
-
-      )
-
-      .sort((a,b) =>
-
-        String(b['Date'] ?? '').localeCompare(
-          String(a['Date'] ?? '')
-        )
-
-      );
-
-    // اگر خبری وجود نداشت
-    if(!visibleNews.length){
-
-      newsList.innerHTML =
-        '<div class="status">خبر جدیدی وجود ندارد.</div>';
-
-      return;
+      newsList.innerHTML = `
+        <div class="empty-message">
+          دریافت اخبار ناموفق بود.
+        </div>
+      `;
 
     }
-
-    // نمایش تمام خبرها
-    newsList.innerHTML = visibleNews.map(item => `
-
-      <article class="news-item">
-
-        <!-- عنوان خبر -->
-        <div class="news-title">
-          ${escapeHtml(item['Title'])}
-        </div>
-
-        <!-- توضیحات خبر -->
-        <div class="news-description">
-          ${escapeHtml(item['Description'])}
-        </div>
-
-        <!-- تاریخ خبر -->
-        <div class="news-date">
-          ${escapeHtml(item['Date'])}
-        </div>
-
-      </article>
-
-    `).join('');
-
-  }catch(error){
-
-    // ثبت خطا در کنسول
-    console.error(error);
-
-    // نمایش پیام خطا در خبرنامه
-    newsList.innerHTML =
-      '<div class="status">دریافت اخبار ناموفق بود.</div>';
 
   }
 
 }
 
 
-/* ---------------------------------------
-   بخش شانزدهم: فعال‌سازی Service Worker
-   برای پشتیبانی از برنامه نصب‌شدنی
---------------------------------------- */
+/* ==========================================
+   نمایش وضعیت قطع اینترنت
+========================================== */
 
-// بررسی پشتیبانی مرورگر از Service Worker
-if('serviceWorker' in navigator){
+function showOffline() {
 
-  // ثبت Service Worker بعد از بارگذاری صفحه
-  window.addEventListener('load',()=>{
+  connectionStatus.textContent =
+    'عدم اتصال به اینترنت';
 
-    navigator.serviceWorker.register('./service-worker.js')
+  connectionStatus.className =
+    'connection-status';
 
-      .then(()=>{
+  connectionStatus.style.display = 'block';
 
-        console.log('LG Parts PWA Ready');
+}
 
-      })
 
-      .catch(error=>{
+/* ==========================================
+   نمایش وضعیت وصل شدن اینترنت
+========================================== */
 
-        console.error('SW Error:',error);
+function showOnline() {
+
+  connectionStatus.textContent =
+    'اتصال به اینترنت برقرار شد';
+
+  connectionStatus.className =
+    'connection-status online';
+
+  connectionStatus.style.display = 'block';
+
+  setTimeout(function() {
+
+    if (navigator.onLine) {
+      connectionStatus.style.display = 'none';
+    }
+
+  }, 3000);
+
+}
+
+
+/* ==========================================
+   بررسی وضعیت اینترنت هنگام باز شدن سایت
+========================================== */
+
+if (!navigator.onLine) {
+
+  showOffline();
+
+}
+
+
+/* ==========================================
+   تشخیص قطع اینترنت
+========================================== */
+
+window.addEventListener('offline', function() {
+
+  showOffline();
+
+});
+
+
+/* ==========================================
+   تشخیص وصل شدن اینترنت
+========================================== */
+
+window.addEventListener('online', function() {
+
+  showOnline();
+
+  /* پس از وصل شدن اینترنت، اطلاعات دوباره دریافت شود */
+  refreshAll();
+
+});
+
+
+/* ==========================================
+   بروزرسانی خودکار هر ۶۰ ثانیه
+========================================== */
+
+setInterval(function() {
+
+  refreshAll();
+
+}, 60000);
+
+
+/* ==========================================
+   ثبت Service Worker برای PWA
+========================================== */
+
+if ('serviceWorker' in navigator) {
+
+  window.addEventListener('load', function() {
+
+    navigator.serviceWorker.register('service-worker.js')
+      .catch(function(error) {
+
+        console.log('خطا در ثبت Service Worker:', error);
 
       });
 
@@ -969,121 +998,11 @@ if('serviceWorker' in navigator){
 }
 
 
-/* ---------------------------------------
-   بخش هفدهم: به‌روزرسانی خودکار اطلاعات
---------------------------------------- */
+/* ==========================================
+   بررسی وضعیت ورود هنگام باز شدن سایت
+========================================== */
 
-// جلوگیری از اجرای هم‌زمان چند نوبت به‌روزرسانی
-let isRefreshing = false;
-
-// تابع به‌روزرسانی قطعات و اخبار
-async function refreshAll(){
-
-  // اگر دریافت قبلی هنوز تمام نشده، اجرای جدید شروع نشود
-  if(isRefreshing){
-    return;
-  }
-
-  isRefreshing = true;
-
-  try{
-
-    // دریافت هم‌زمان آخرین قطعات و آخرین اخبار
-    await Promise.all([
-      loadParts(),
-      loadNews()
-    ]);
-
-    // نمایش زمان آخرین به‌روزرسانی در کنسول
-    console.log(
-      'LG Parts updated:',
-      new Date().toLocaleTimeString()
-    );
-
-  }finally{
-
-    // آزاد کردن امکان اجرای به‌روزرسانی بعدی
-    isRefreshing = false;
-
-  }
-
-}
-
-
-/* ---------------------------------------
-   بخش هجدهم: اجرای خودکار سیستم ورود
---------------------------------------- */
-
-// بررسی اینکه آیا قبلاً در همین مرورگر وارد شده است
-function checkSavedLogin(){
-
-  const savedLogin = localStorage.getItem(
-    'lg_parts_logged_in'
-  );
-
-  // اگر ورود قبلی ذخیره شده باشد
-  if(savedLogin === 'true'){
-
-    // نمایش مستقیم سایت
-    // بدون درخواست مجدد شناسه و رمز
-    showWebsite();
-
-  }
-
-}
-
-// اجرای بررسی ورود ذخیره‌شده
 checkSavedLogin();
-
-
-/* ---------------------------------------
-   بخش نوزدهم: اتصال دکمه ورود به تابع ورود
---------------------------------------- */
-
-// با کلیک روی دکمه، اطلاعات کاربر بررسی می‌شود
-loginButton.addEventListener('click',login);
-
-// با زدن کلید Enter در کادر رمز نیز ورود انجام می‌شود
-passwordInput.addEventListener('keydown',event=>{
-
-  if(event.key === 'Enter'){
-    login();
-  }
-
-});
-
-// با زدن کلید Enter در کادر شناسه نیز ورود انجام می‌شود
-userIdInput.addEventListener('keydown',event=>{
-
-  if(event.key === 'Enter'){
-    login();
-  }
-
-});
-
-
-/* ---------------------------------------
-   بخش بیستم: رفرش خودکار هر ۶۰ ثانیه
-   بدون رفرش کامل صفحه
---------------------------------------- */
-
-// فقط زمانی که کاربر وارد سایت شده باشد، اطلاعات تازه می‌شوند
-setInterval(()=>{
-
-  if(
-    localStorage.getItem('lg_parts_logged_in') === 'true'
-  ){
-
-    refreshAll();
-
-  }
-
-},60000);
-
-
-/* ---------------------------------------
-   پایان کد اصلی سایت LG Parts
---------------------------------------- */
 
 </script>
 
