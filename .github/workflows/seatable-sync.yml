@@ -84,11 +84,32 @@ jobs:
 
           part_rows = get_all_rows(base, "Parts")
 
+          # گزارش تشخیصی برای بررسی دریافت ردیف‌ها
+          print("====================================")
+          print("PARTS DIAGNOSTIC REPORT")
+          print("TOTAL ROWS FROM SEATABLE:", len(part_rows))
+          print("COLUMN NAMES:")
+
           all_keys = sorted({
               key
               for row in part_rows
               for key in row.keys()
           })
+
+          print(json.dumps(all_keys, ensure_ascii=False))
+
+          # نمایش ردیف‌های ۱۸ تا ۲۵ برای بررسی قطعه ۲۲
+          print("ROWS 18 TO 25:")
+
+          for index, row in enumerate(part_rows, start=1):
+              if 18 <= index <= 25:
+                  print(
+                      "ROW",
+                      index,
+                      json.dumps(row, ensure_ascii=False)
+                  )
+
+          print("====================================")
 
           price_keys = [
               key for key in all_keys
@@ -98,6 +119,7 @@ jobs:
 
           parts = []
 
+          # تبدیل ردیف‌های SeaTable به اطلاعات قطعات
           for row in part_rows:
               part_number = row.get("Part Number")
               part_name = row.get("Part Name")
@@ -111,6 +133,7 @@ jobs:
                       price = value
                       break
 
+              # حذف ردیف‌هایی که شماره و نام قطعه ندارند
               if not part_number and not part_name:
                   continue
 
@@ -121,6 +144,7 @@ jobs:
                   "Sort Order": sort_order
               })
 
+          # مرتب‌سازی قطعات بر اساس Sort Order
           def sort_key(item):
               value = item["Sort Order"]
               try:
@@ -129,6 +153,8 @@ jobs:
                   return (True, 0)
 
           parts.sort(key=sort_key)
+
+          print("PARTS AFTER FILTER:", len(parts))
 
           # -------------------------------
           # بخش دوم: دریافت اخبار
@@ -193,10 +219,14 @@ jobs:
           with open("users.json", "w", encoding="utf-8") as f:
               json.dump(users, f, ensure_ascii=False, indent=2)
 
+          print("====================================")
+          print("FINAL SYNC REPORT")
           print("Parts published:", len(parts))
           print("News published:", len(news))
           print("Active users published:", len(users))
           print("Sync completed successfully.")
+          print("====================================")
+
           PY
 
       # ذخیره تغییرات در گیت‌هاب
