@@ -20,13 +20,10 @@
 <!-- اتصال فایل تنظیمات برنامه نصب‌شدنی -->
 <link rel="manifest" href="./manifest.json">
 
-<!-- آیکون اختصاصی برنامه برای مرورگر -->
+<!-- آیکون اختصاصی برنامه -->
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-
-<!-- آیکون برنامه برای دستگاه‌های اپل -->
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-
 
 <style>
 
@@ -43,6 +40,79 @@ body{
   color:#222;
   font-family:Tahoma,Arial,sans-serif;
 }
+
+/* ---------------------------------------
+   بخش اول: طراحی صفحه ورود کاربران
+--------------------------------------- */
+
+/* کادر اصلی ورود */
+#login-screen{
+  max-width:380px;
+  margin:70px auto;
+  padding:25px;
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 4px 20px #0000000d;
+  text-align:center;
+}
+
+/* عنوان صفحه ورود */
+#login-screen h2{
+  margin:5px 0 22px;
+  font-size:21px;
+}
+
+/* کادرهای ورود شناسه و رمز */
+.login-input{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-size:16px;
+  font-family:Tahoma,Arial,sans-serif;
+  text-align:center;
+}
+
+/* دکمه ورود */
+#login-button{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  border:0;
+  border-radius:8px;
+  background:#202124;
+  color:white;
+  font-size:15px;
+  cursor:pointer;
+}
+
+/* ظاهر دکمه هنگام بررسی اطلاعات */
+#login-button:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
+/* پیام خطا یا وضعیت ورود */
+#login-message{
+  margin-top:14px;
+  font-size:13px;
+  color:#a12622;
+  line-height:1.8;
+}
+
+/* ---------------------------------------
+   بخش دوم: مخفی کردن محتوای سایت
+   تا زمانی که ورود موفق انجام نشده است
+--------------------------------------- */
+
+#app-content{
+  display:none;
+}
+
+/* ---------------------------------------
+   بخش سوم: طراحی محتوای اصلی سایت
+--------------------------------------- */
 
 /* کادر اصلی سایت */
 main{
@@ -177,6 +247,10 @@ th:nth-child(4),td:nth-child(4){width:20%}
   color:#a12622;
 }
 
+/* ---------------------------------------
+   بخش چهارم: طراحی خبرنامه
+--------------------------------------- */
+
 /* کادر اصلی خبرنامه */
 .news-panel{
   margin:18px 14px 16px;
@@ -223,11 +297,19 @@ th:nth-child(4),td:nth-child(4){width:20%}
   margin-top:7px;
 }
 
-/* تنظیمات مخصوص گوشی‌های موبایل */
+/* ---------------------------------------
+   بخش پنجم: تنظیمات نمایش در موبایل
+--------------------------------------- */
+
 @media(max-width:480px){
 
   body{
     padding:8px;
+  }
+
+  #login-screen{
+    margin:50px auto;
+    padding:20px;
   }
 
   main{
@@ -276,80 +358,146 @@ th:nth-child(4),td:nth-child(4){width:20%}
 </style>
 </head>
 
-
 <body>
 
-<!-- شروع محتوای اصلی سایت -->
-<main>
+<!-- ---------------------------------------
+     بخش ششم: صفحه ورود کاربران
+---------------------------------------- -->
 
-<!-- عنوان بالای صفحه -->
-<h1>LG Parts | فهرست قطعات</h1>
+<section id="login-screen">
 
+  <!-- عنوان صفحه ورود -->
+  <h2>ورود به LG Parts</h2>
 
-<!-- جدول نمایش قطعات -->
-<div class="table-wrap">
+  <!-- دریافت شناسه کاربری کارمند -->
+  <input
+    id="user-id"
+    class="login-input"
+    type="text"
+    placeholder="شناسه کاربری"
+    autocomplete="username"
+    dir="ltr"
+  >
 
-<table>
+  <!-- دریافت رمز عبور کارمند -->
+  <input
+    id="user-password"
+    class="login-input"
+    type="password"
+    placeholder="رمز عبور"
+    autocomplete="current-password"
+    dir="ltr"
+  >
 
-<!-- عنوان ستون‌های جدول -->
-<thead>
-<tr>
-  <th>پارت نامبر</th>
-  <th>کپی</th>
-  <th>نام قطعه</th>
-  <th>قیمت</th>
-</tr>
-</thead>
+  <!-- دکمه بررسی اطلاعات ورود -->
+  <button id="login-button" type="button">
+    ورود به سامانه
+  </button>
 
-<!-- اطلاعات قطعات از فایل parts.json اینجا قرار می‌گیرند -->
-<tbody id="parts-body">
-
-<tr>
-  <td class="status" colspan="4">
-    در حال دریافت قطعات...
-  </td>
-</tr>
-
-</tbody>
-
-</table>
-</div>
-
-
-<!-- بخش نمایش خبرنامه -->
-<section class="news-panel">
-
-  <!-- عنوان خبرنامه -->
-  <div class="news-heading">اخبار مهم</div>
-
-  <!-- اخبار دریافتی از فایل news.json اینجا قرار می‌گیرند -->
-  <div id="news-list">
-
-    <div class="status">
-      در حال دریافت اخبار...
-    </div>
-
-  </div>
+  <!-- محل نمایش پیام‌های ورود -->
+  <div id="login-message"></div>
 
 </section>
 
-</main>
+
+<!-- ---------------------------------------
+     بخش هفتم: محتوای اصلی سایت
+     این قسمت فقط پس از ورود نمایش داده می‌شود
+---------------------------------------- -->
+
+<div id="app-content">
+
+  <!-- شروع محتوای اصلی سایت -->
+  <main>
+
+    <!-- عنوان بالای صفحه -->
+    <h1>LG Parts | فهرست قطعات</h1>
+
+    <!-- جدول نمایش قطعات -->
+    <div class="table-wrap">
+
+      <table>
+
+        <!-- عنوان ستون‌های جدول -->
+        <thead>
+          <tr>
+            <th>پارت نامبر</th>
+            <th>کپی</th>
+            <th>نام قطعه</th>
+            <th>قیمت</th>
+          </tr>
+        </thead>
+
+        <!-- اطلاعات قطعات از فایل parts.json اینجا قرار می‌گیرند -->
+        <tbody id="parts-body">
+
+          <tr>
+            <td class="status" colspan="4">
+              در حال دریافت قطعات...
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- بخش نمایش خبرنامه -->
+    <section class="news-panel">
+
+      <!-- عنوان خبرنامه -->
+      <div class="news-heading">اخبار مهم</div>
+
+      <!-- اخبار دریافتی از فایل news.json اینجا قرار می‌گیرند -->
+      <div id="news-list">
+
+        <div class="status">
+          در حال دریافت اخبار...
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
 
 
 <script>
 
-/* --------------------------------------------------
-   بخش اول: انتخاب محل نمایش اطلاعات قطعات
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش هشتم: انتخاب عناصر صفحه
+--------------------------------------- */
 
+// انتخاب کادر نمایش قطعات
 const tbody = document.getElementById('parts-body');
 
+// انتخاب صفحه ورود
+const loginScreen = document.getElementById('login-screen');
 
-/* --------------------------------------------------
-   بخش دوم: جلوگیری از ورود کد HTML ناخواسته
-   این تابع اطلاعات دریافتی را برای نمایش امن می‌کند
--------------------------------------------------- */
+// انتخاب محتوای اصلی سایت
+const appContent = document.getElementById('app-content');
 
+// انتخاب کادر شناسه کاربری
+const userIdInput = document.getElementById('user-id');
+
+// انتخاب کادر رمز عبور
+const passwordInput = document.getElementById('user-password');
+
+// انتخاب دکمه ورود
+const loginButton = document.getElementById('login-button');
+
+// انتخاب محل نمایش پیام ورود
+const loginMessage = document.getElementById('login-message');
+
+
+/* ---------------------------------------
+   بخش نهم: جلوگیری از ورود کد HTML ناخواسته
+--------------------------------------- */
+
+// این تابع اطلاعات دریافتی را برای نمایش امن می‌کند
 function escapeHtml(value){
 
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -365,16 +513,163 @@ function escapeHtml(value){
 }
 
 
-/* --------------------------------------------------
-   بخش سوم: دریافت قطعات و قیمت‌ها از parts.json
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش دهم: بررسی اطلاعات کاربران
+--------------------------------------- */
 
+// دریافت اطلاعات کاربران از فایل users.json
+async function checkLogin(userId,password){
+
+  // دریافت آخرین نسخه اطلاعات کاربران
+  const response = await fetch(
+    './users.json?update=' + Date.now(),
+    {cache:'no-store'}
+  );
+
+  // بررسی موفقیت دریافت فایل
+  if(!response.ok){
+    throw new Error('دریافت اطلاعات کاربران ناموفق بود');
+  }
+
+  // تبدیل اطلاعات JSON به داده قابل استفاده
+  const users = await response.json();
+
+  // بررسی اینکه اطلاعات به شکل آرایه باشند
+  if(!Array.isArray(users)){
+    throw new Error('ساختار فایل کاربران صحیح نیست');
+  }
+
+  // پیدا کردن کاربر با شناسه و رمز واردشده
+  const matchedUser = users.find(user => {
+
+    const savedId = String(user['User ID'] ?? '').trim();
+    const savedPassword = String(user['Password'] ?? '').trim();
+    const active = String(user['Active'] ?? '').trim();
+
+    // فقط کاربران فعال اجازه ورود دارند
+    return (
+      savedId === userId &&
+      savedPassword === password &&
+      active === '1'
+    );
+
+  });
+
+  // اعلام نتیجه بررسی
+  return matchedUser || null;
+
+}
+
+
+/* ---------------------------------------
+   بخش یازدهم: انجام عملیات ورود
+--------------------------------------- */
+
+// این تابع هنگام کلیک روی دکمه ورود اجرا می‌شود
+async function login(){
+
+  // دریافت شناسه واردشده
+  const userId = userIdInput.value.trim();
+
+  // دریافت رمز واردشده
+  const password = passwordInput.value.trim();
+
+  // بررسی خالی نبودن اطلاعات
+  if(!userId || !password){
+
+    loginMessage.textContent =
+      'لطفاً شناسه کاربری و رمز عبور را وارد کنید.';
+
+    return;
+
+  }
+
+  // غیرفعال کردن دکمه تا پایان بررسی
+  loginButton.disabled = true;
+
+  loginButton.textContent = 'در حال بررسی...';
+
+  loginMessage.textContent = '';
+
+  try{
+
+    // بررسی شناسه و رمز با اطلاعات کاربران
+    const user = await checkLogin(userId,password);
+
+    // اگر اطلاعات اشتباه بود
+    if(!user){
+
+      loginMessage.textContent =
+        'شناسه یا رمز عبور اشتباه است، یا حساب کاربری غیرفعال شده است.';
+
+      return;
+
+    }
+
+    // ذخیره وضعیت ورود در همین مرورگر
+    // با بستن مرورگر نیز ورود باقی می‌ماند
+    localStorage.setItem(
+      'lg_parts_logged_in',
+      'true'
+    );
+
+    // ذخیره شناسه کاربر واردشده
+    localStorage.setItem(
+      'lg_parts_user_id',
+      userId
+    );
+
+    // نمایش سایت پس از ورود موفق
+    showWebsite();
+
+  }catch(error){
+
+    // ثبت خطا در کنسول مرورگر
+    console.error(error);
+
+    // نمایش خطای دریافت اطلاعات کاربران
+    loginMessage.textContent =
+      'ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.';
+
+  }finally{
+
+    // فعال کردن دوباره دکمه ورود
+    loginButton.disabled = false;
+
+    loginButton.textContent = 'ورود به سامانه';
+
+  }
+
+}
+
+
+/* ---------------------------------------
+   بخش دوازدهم: نمایش سایت پس از ورود
+--------------------------------------- */
+
+// این تابع صفحه ورود را مخفی و سایت را نمایش می‌دهد
+function showWebsite(){
+
+  loginScreen.style.display = 'none';
+
+  appContent.style.display = 'block';
+
+  // دریافت قطعات و اخبار بعد از ورود موفق
+  refreshAll();
+
+}
+
+
+/* ---------------------------------------
+   بخش سیزدهم: دریافت قطعات و قیمت‌ها
+--------------------------------------- */
+
+// دریافت اطلاعات از parts.json
 async function loadParts(){
 
   try{
 
     // دریافت اطلاعات جدید از فایل قطعات
-    // عدد زمان باعث می‌شود مرورگر اطلاعات قدیمی را از کش نخواند
     const response = await fetch(
       './parts.json?update=' + Date.now(),
       {cache:'no-store'}
@@ -382,7 +677,7 @@ async function loadParts(){
 
     // بررسی موفقیت دریافت فایل
     if(!response.ok){
-      throw new Error('Parts loading failed');
+      throw new Error('دریافت قطعات ناموفق بود');
     }
 
     // تبدیل اطلاعات JSON به داده قابل استفاده
@@ -390,7 +685,7 @@ async function loadParts(){
 
     // بررسی ساختار اطلاعات
     if(!Array.isArray(parts)){
-      throw new Error('Invalid data');
+      throw new Error('ساختار اطلاعات قطعات صحیح نیست');
     }
 
     // مرتب‌سازی قطعات بر اساس ترتیب ثبت‌شده
@@ -491,10 +786,11 @@ async function loadParts(){
 }
 
 
-/* --------------------------------------------------
-   بخش چهارم: عملکرد دکمه کپی پارت نامبر
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش چهاردهم: عملکرد دکمه کپی پارت نامبر
+--------------------------------------- */
 
+// تشخیص کلیک روی دکمه کپی در جدول قطعات
 tbody.addEventListener('click',async event => {
 
   // تشخیص اینکه کاربر روی دکمه کپی کلیک کرده است
@@ -546,10 +842,11 @@ tbody.addEventListener('click',async event => {
 });
 
 
-/* --------------------------------------------------
-   بخش پنجم: دریافت اخبار از news.json
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش پانزدهم: دریافت اخبار از news.json
+--------------------------------------- */
 
+// دریافت اخبار ثبت‌شده در SeaTable
 async function loadNews(){
 
   // انتخاب محل نمایش خبرها
@@ -565,7 +862,7 @@ async function loadNews(){
 
     // بررسی موفقیت دریافت فایل
     if(!response.ok){
-      throw new Error('News loading failed');
+      throw new Error('دریافت اخبار ناموفق بود');
     }
 
     // تبدیل JSON به اطلاعات قابل استفاده
@@ -573,7 +870,7 @@ async function loadNews(){
 
     // بررسی ساختار اطلاعات
     if(!Array.isArray(news)){
-      throw new Error('Invalid news');
+      throw new Error('ساختار اخبار صحیح نیست');
     }
 
     // حذف خبرهای کاملاً خالی و مرتب‌سازی بر اساس تاریخ
@@ -642,13 +939,15 @@ async function loadNews(){
 }
 
 
-/* --------------------------------------------------
-   بخش ششم: فعال‌سازی Service Worker
+/* ---------------------------------------
+   بخش شانزدهم: فعال‌سازی Service Worker
    برای پشتیبانی از برنامه نصب‌شدنی
--------------------------------------------------- */
+--------------------------------------- */
 
+// بررسی پشتیبانی مرورگر از Service Worker
 if('serviceWorker' in navigator){
 
+  // ثبت Service Worker بعد از بارگذاری صفحه
   window.addEventListener('load',()=>{
 
     navigator.serviceWorker.register('./service-worker.js')
@@ -670,9 +969,9 @@ if('serviceWorker' in navigator){
 }
 
 
-/* --------------------------------------------------
-   بخش هفتم: به‌روزرسانی خودکار اطلاعات
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش هفدهم: به‌روزرسانی خودکار اطلاعات
+--------------------------------------- */
 
 // جلوگیری از اجرای هم‌زمان چند نوبت به‌روزرسانی
 let isRefreshing = false;
@@ -711,23 +1010,80 @@ async function refreshAll(){
 }
 
 
-/* --------------------------------------------------
-   بخش هشتم: اجرای اولیه سایت
-   اطلاعات در اولین ورود دریافت می‌شوند
--------------------------------------------------- */
+/* ---------------------------------------
+   بخش هجدهم: اجرای خودکار سیستم ورود
+--------------------------------------- */
 
-// دریافت قطعات و اخبار هنگام باز شدن سایت
-refreshAll();
+// بررسی اینکه آیا قبلاً در همین مرورگر وارد شده است
+function checkSavedLogin(){
+
+  const savedLogin = localStorage.getItem(
+    'lg_parts_logged_in'
+  );
+
+  // اگر ورود قبلی ذخیره شده باشد
+  if(savedLogin === 'true'){
+
+    // نمایش مستقیم سایت
+    // بدون درخواست مجدد شناسه و رمز
+    showWebsite();
+
+  }
+
+}
+
+// اجرای بررسی ورود ذخیره‌شده
+checkSavedLogin();
 
 
-/* --------------------------------------------------
-   بخش نهم: رفرش خودکار هر ۶۰ ثانیه
+/* ---------------------------------------
+   بخش نوزدهم: اتصال دکمه ورود به تابع ورود
+--------------------------------------- */
+
+// با کلیک روی دکمه، اطلاعات کاربر بررسی می‌شود
+loginButton.addEventListener('click',login);
+
+// با زدن کلید Enter در کادر رمز نیز ورود انجام می‌شود
+passwordInput.addEventListener('keydown',event=>{
+
+  if(event.key === 'Enter'){
+    login();
+  }
+
+});
+
+// با زدن کلید Enter در کادر شناسه نیز ورود انجام می‌شود
+userIdInput.addEventListener('keydown',event=>{
+
+  if(event.key === 'Enter'){
+    login();
+  }
+
+});
+
+
+/* ---------------------------------------
+   بخش بیستم: رفرش خودکار هر ۶۰ ثانیه
    بدون رفرش کامل صفحه
--------------------------------------------------- */
+--------------------------------------- */
 
-// هر ۶۰ هزار میلی‌ثانیه اطلاعات دوباره دریافت می‌شوند
-setInterval(refreshAll, 60000);
+// فقط زمانی که کاربر وارد سایت شده باشد، اطلاعات تازه می‌شوند
+setInterval(()=>{
 
+  if(
+    localStorage.getItem('lg_parts_logged_in') === 'true'
+  ){
+
+    refreshAll();
+
+  }
+
+},60000);
+
+
+/* ---------------------------------------
+   پایان کد اصلی سایت LG Parts
+--------------------------------------- */
 
 </script>
 
