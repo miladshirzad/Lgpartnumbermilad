@@ -164,7 +164,7 @@ td {
     text-overflow: ellipsis;
 }
 
-/* نام قطعه: فقط یک خط */
+/* نام قطعه */
 .part-name {
     font-size: 12px;
     color: #38342e;
@@ -204,17 +204,17 @@ td {
     background: #e2d7c5;
 }
 
-/* قیمت: ستون باریک و چپ‌چین */
+/* قیمت: ستون در سمت چپ، متن وسط‌چین */
 .price-cell {
     direction: ltr;
-    text-align: left;
+    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 12px;
     font-weight: bold;
     color: #514638;
-    padding-left: 5px;
+    padding-left: 2px;
     padding-right: 2px;
 }
 
@@ -314,11 +314,17 @@ footer {
     cursor: pointer;
 }
 
+.login-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 #loginMessage {
     color: #b3261e;
     font-size: 12px;
     text-align: center;
     margin-top: 12px;
+    line-height: 1.8;
 }
 
 #appContent {
@@ -365,7 +371,6 @@ footer {
     th {
         font-size: 10px;
     }
-
 }
 
 </style>
@@ -373,7 +378,7 @@ footer {
 
 <body>
 
-<!-- پیام قطعی اینترنت یا منبع اطلاعات -->
+<!-- پیام قطعی اینترنت یا دیتابیس -->
 <div id="connectionStatus"></div>
 
 <!-- صفحه ورود -->
@@ -397,7 +402,11 @@ footer {
         autocomplete="current-password"
     >
 
-    <button class="login-button" onclick="login()">
+    <button
+        id="loginButton"
+        class="login-button"
+        onclick="login()"
+    >
         ورود به سایت
     </button>
 
@@ -445,7 +454,7 @@ footer {
                         <th>شماره قطعه</th>
                         <th>نام قطعه</th>
                         <th>کپی</th>
-                        <th style="text-align:left;">قیمت</th>
+                        <th>قیمت</th>
                     </tr>
                 </thead>
 
@@ -476,27 +485,54 @@ footer {
 
 <script>
 
-/* آدرس فایل‌های اطلاعات */
+/* =========================================
+   تنظیم آدرس فایل‌های اطلاعات
+========================================= */
+
 const PARTS_URL = "parts.json";
 const NEWS_URL = "news.json";
 const USERS_URL = "users.json";
 
-/* آدرس آزمایش اتصال اینترنت */
 const INTERNET_TEST_URL =
     "https://www.gstatic.com/generate_204";
 
-/* کلیدهای ورود */
+
+/* =========================================
+   تنظیمات ورود کاربران
+========================================= */
+
 const LOGIN_KEY = "lg_parts_logged_in";
 const USER_KEY = "lg_parts_user_id";
 
-/* وضعیت برنامه */
+
+/* =========================================
+   زمان‌بندی بررسی‌ها
+========================================= */
+
+const INTERNET_CHECK_INTERVAL = 10000;
+const DATA_REFRESH_INTERVAL = 60000;
+const USER_CHECK_INTERVAL = 30000;
+const PAGE_REFRESH_INTERVAL = 600000;
+
+
+/* =========================================
+   وضعیت برنامه
+========================================= */
+
 let internetConnected = false;
 let databaseConnected = false;
+
 let isRefreshing = false;
+let isCheckingUser = false;
+
 let lastRefreshTime = null;
 
 
-/* تبدیل تاریخ به فارسی */
+/* =========================================
+   ابزارهای عمومی
+========================================= */
+
+/* تبدیل تاریخ به تقویم فارسی */
 function getPersianDate(date) {
 
     return new Intl.DateTimeFormat("fa-IR", {
@@ -510,7 +546,7 @@ function getPersianDate(date) {
 }
 
 
-/* نمایش زمان دریافت اطلاعات */
+/* نمایش زمان آخرین دریافت اطلاعات */
 function updateRefreshTime() {
 
     if (!lastRefreshTime) return;
@@ -521,11 +557,28 @@ function updateRefreshTime() {
 }
 
 
-/* نمایش یا مخفی کردن پیام قطع اتصال */
+/* بررسی وضعیت ورود */
+function isLoggedIn() {
+
+    return (
+        localStorage.getItem(LOGIN_KEY) === "true" &&
+        !!localStorage.getItem(USER_KEY)
+    );
+
+}
+
+
+/* =========================================
+   نمایش وضعیت اتصال
+========================================= */
+
 function setConnectionStatus(type) {
 
-    const status = document.getElementById("connectionStatus");
-    const dataArea = document.getElementById("dataArea");
+    const status =
+        document.getElementById("connectionStatus");
+
+    const dataArea =
+        document.getElementById("dataArea");
 
     status.className = "";
     status.textContent = "";
@@ -547,6 +600,8 @@ function setConnectionStatus(type) {
     } else {
 
         status.style.display = "none";
+        status.className = "";
+
         dataArea.style.display = "block";
 
     }
@@ -554,12 +609,16 @@ function setConnectionStatus(type) {
 }
 
 
-/* بررسی واقعی اتصال اینترنت */
+/* =========================================
+   بررسی اتصال اینترنت
+========================================= */
+
 async function checkInternet() {
 
     if (!navigator.onLine) {
 
         internetConnected = false;
+
         setConnectionStatus("internet");
 
         return false;
@@ -605,45 +664,78 @@ async function checkInternet() {
 }
 
 
-/* بررسی تغییر وضعیت اینترنت سیستم */
+/* واکنش به قطع اینترنت */
 window.addEventListener("offline", () => {
 
     internetConnected = false;
+    databaseConnected = false;
 
-    setConnectionStatus("internet");
-
-});
-
-window.addEventListener("online", async () => {
-
-    await monitorConnections();
-
-});
-
-
-/* دریافت اطلاعات از JSON */
-async function fetchJSON(url) {
-
-    const response = await fetch(
-        url + "?t=" + Date.now(),
-        {
-            cache: "no-store"
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error("دریافت اطلاعات ناموفق بود");
+    if (isLoggedIn()) {
+        setConnectionStatus("internet");
     }
 
-    return await response.json();
+});
+
+
+/* واکنش به وصل شدن اینترنت */
+window.addEventListener("online", async () => {
+
+    if (isLoggedIn()) {
+        await monitorConnections();
+    }
+
+});
+
+
+/* =========================================
+   دریافت فایل JSON
+========================================= */
+
+async function fetchJSON(url) {
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 12000);
+
+    try {
+
+        const response = await fetch(
+            url + "?t=" + Date.now(),
+            {
+                cache: "no-store",
+                signal: controller.signal
+            }
+        );
+
+        clearTimeout(timeout);
+
+        if (!response.ok) {
+            throw new Error("خطا در دریافت فایل");
+        }
+
+        return await response.json();
+
+    } catch (error) {
+
+        clearTimeout(timeout);
+
+        throw error;
+
+    }
 
 }
 
 
-/* نمایش قطعات */
+/* =========================================
+   نمایش قطعات
+========================================= */
+
 async function loadParts() {
 
-    const table = document.getElementById("partsTable");
+    const table =
+        document.getElementById("partsTable");
 
     const parts = await fetchJSON(PARTS_URL);
 
@@ -715,14 +807,13 @@ async function loadParts() {
                 copyButton.textContent = "کپی شد";
 
                 setTimeout(() => {
-
                     copyButton.textContent = "کپی";
-
                 }, 1200);
 
             } catch (error) {
 
-                const input = document.createElement("textarea");
+                const input =
+                    document.createElement("textarea");
 
                 input.value = String(number);
 
@@ -737,9 +828,7 @@ async function loadParts() {
                 copyButton.textContent = "کپی شد";
 
                 setTimeout(() => {
-
                     copyButton.textContent = "کپی";
-
                 }, 1200);
 
             }
@@ -748,7 +837,7 @@ async function loadParts() {
 
         copyCell.appendChild(copyButton);
 
-        /* قیمت: چپ‌چین */
+        /* قیمت */
         const priceCell = document.createElement("td");
 
         priceCell.className = "price-cell";
@@ -768,10 +857,14 @@ async function loadParts() {
 }
 
 
-/* نمایش خبرنامه */
+/* =========================================
+   نمایش خبرنامه
+========================================= */
+
 async function loadNews() {
 
-    const section = document.getElementById("newsSection");
+    const section =
+        document.getElementById("newsSection");
 
     const news = await fetchJSON(NEWS_URL);
 
@@ -813,23 +906,27 @@ async function loadNews() {
 }
 
 
-/* به‌روزرسانی اطلاعات */
+/* =========================================
+   به‌روزرسانی اطلاعات سایت
+========================================= */
+
 async function refreshData() {
 
-    if (isRefreshing) return;
+    if (isRefreshing || !isLoggedIn()) return;
 
     isRefreshing = true;
 
     try {
 
-        /* ابتدا اینترنت بررسی می‌شود */
+        /* بررسی اینترنت */
         const online = await checkInternet();
 
         if (!online) {
+            databaseConnected = false;
             return;
         }
 
-        /* دریافت قطعات و خبرنامه */
+        /* دریافت قطعات و خبرها */
         await Promise.all([
             loadParts(),
             loadNews()
@@ -842,7 +939,7 @@ async function refreshData() {
 
         updateRefreshTime();
 
-        /* مخفی کردن پیام‌های خطا */
+        /* نمایش اطلاعات */
         setConnectionStatus("connected");
 
     } catch (error) {
@@ -851,15 +948,10 @@ async function refreshData() {
 
         databaseConnected = false;
 
-        /* اگر اینترنت برقرار باشد ولی منبع اطلاعات پاسخ ندهد */
         if (internetConnected) {
-
             setConnectionStatus("database");
-
         } else {
-
             setConnectionStatus("internet");
-
         }
 
     } finally {
@@ -871,16 +963,106 @@ async function refreshData() {
 }
 
 
-/* بررسی دوره‌ای اینترنت و منبع اطلاعات */
-async function monitorConnections() {
+/* =========================================
+   بررسی اعتبار کاربر از دیتابیس
+========================================= */
 
-    if (
-        localStorage.getItem(LOGIN_KEY) !== "true"
-    ) {
-        return;
+/*
+   هر کاربر باید در users.json وجود داشته باشد.
+   مقدار Active باید برابر 1 باشد.
+   این بررسی فقط وضعیت فعال بودن را کنترل می‌کند.
+*/
+
+async function validateCurrentUser() {
+
+    if (!isLoggedIn() || isCheckingUser) {
+        return false;
     }
 
-    /* بررسی اینترنت */
+    isCheckingUser = true;
+
+    try {
+
+        const online = await checkInternet();
+
+        if (!online) {
+
+            setConnectionStatus("internet");
+
+            return false;
+
+        }
+
+        const userId =
+            localStorage.getItem(USER_KEY);
+
+        const users = await fetchJSON(USERS_URL);
+
+        if (!Array.isArray(users)) {
+            throw new Error("ساختار کاربران نامعتبر است");
+        }
+
+        const currentUser = users.find(item => {
+
+            return (
+                String(item["User ID"]) === String(userId)
+            );
+
+        });
+
+        /* اگر کاربر وجود نداشت یا غیرفعال بود */
+        if (
+            !currentUser ||
+            String(currentUser["Active"]) !== "1"
+        ) {
+
+            alert("دسترسی این حساب غیرفعال شده است.");
+
+            logout();
+
+            return false;
+
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("خطا در بررسی کاربر:", error);
+
+        /*
+           در صورت قطعی دیتابیس،
+           کاربر را بی‌دلیل از حساب خارج نمی‌کنیم.
+           اما اطلاعات سایت مخفی می‌شود.
+        */
+
+        databaseConnected = false;
+
+        if (internetConnected) {
+            setConnectionStatus("database");
+        } else {
+            setConnectionStatus("internet");
+        }
+
+        return false;
+
+    } finally {
+
+        isCheckingUser = false;
+
+    }
+
+}
+
+
+/* =========================================
+   بررسی اتصال‌ها
+========================================= */
+
+async function monitorConnections() {
+
+    if (!isLoggedIn()) return;
+
     const online = await checkInternet();
 
     if (!online) {
@@ -893,17 +1075,22 @@ async function monitorConnections() {
 
     }
 
-    /* اگر منبع اطلاعات قطع است، دوباره امتحان کن */
+    /*
+       اگر اطلاعات قبلاً دریافت نشده
+       یا دیتابیس قطع بوده، دوباره دریافت کن.
+    */
+
     if (!databaseConnected) {
-
         await refreshData();
-
     }
 
 }
 
 
-/* ورود کاربران */
+/* =========================================
+   ورود کاربران
+========================================= */
+
 async function login() {
 
     const userId =
@@ -915,15 +1102,22 @@ async function login() {
     const message =
         document.getElementById("loginMessage");
 
+    const loginButton =
+        document.getElementById("loginButton");
+
     message.textContent = "";
 
     if (!userId || !password) {
 
-        message.textContent = "شناسه و رمز عبور را وارد کنید";
+        message.textContent =
+            "شناسه و رمز عبور را وارد کنید";
 
         return;
 
     }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "در حال بررسی...";
 
     try {
 
@@ -931,7 +1125,8 @@ async function login() {
 
         if (!online) {
 
-            message.textContent = "عدم اتصال به اینترنت";
+            message.textContent =
+                "عدم اتصال به اینترنت";
 
             return;
 
@@ -939,39 +1134,57 @@ async function login() {
 
         const users = await fetchJSON(USERS_URL);
 
-        const user = users.find(item =>
+        if (!Array.isArray(users)) {
+            throw new Error("ساختار کاربران نامعتبر است");
+        }
 
-            String(item["User ID"]) === userId &&
-            String(item["Password"]) === password &&
-            String(item["Active"]) === "1"
+        const user = users.find(item => {
 
-        );
+            return (
+                String(item["User ID"]) === userId &&
+                String(item["Password"]) === password &&
+                String(item["Active"]) === "1"
+            );
+
+        });
 
         if (!user) {
 
-            message.textContent = "شناسه یا رمز عبور اشتباه است";
+            message.textContent =
+                "شناسه یا رمز عبور اشتباه است یا حساب غیرفعال شده است";
 
             return;
 
         }
 
+        /* ذخیره وضعیت ورود */
         localStorage.setItem(LOGIN_KEY, "true");
-
         localStorage.setItem(USER_KEY, userId);
 
         showApp();
 
     } catch (error) {
 
-        message.textContent = "عدم اتصال به دیتابیس";
+        console.error("خطای ورود:", error);
+
+        message.textContent =
+            "عدم اتصال به دیتابیس یا دریافت اطلاعات کاربران";
+
+    } finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "ورود به سایت";
 
     }
 
 }
 
 
-/* نمایش سایت */
-function showApp() {
+/* =========================================
+   نمایش سایت پس از ورود
+========================================= */
+
+async function showApp() {
 
     document.getElementById("loginScreen").style.display = "none";
 
@@ -979,82 +1192,188 @@ function showApp() {
 
     document.getElementById("dataArea").style.display = "none";
 
-    monitorConnections();
+    /*
+       پیش از نمایش اطلاعات،
+       اعتبار کاربر دوباره بررسی می‌شود.
+    */
+
+    const valid = await validateCurrentUser();
+
+    if (!valid) return;
+
+    await refreshData();
 
 }
 
 
-/* بررسی ورود ذخیره‌شده */
-function checkSavedLogin() {
+/* =========================================
+   بررسی ورود ذخیره‌شده هنگام باز شدن سایت
+========================================= */
 
-    const loggedIn = localStorage.getItem(LOGIN_KEY);
+async function checkSavedLogin() {
 
-    const userId = localStorage.getItem(USER_KEY);
+    if (isLoggedIn()) {
 
-    if (loggedIn === "true" && userId) {
+        await showApp();
 
-        showApp();
+    } else {
+
+        document.getElementById("loginScreen").style.display = "block";
+
+        document.getElementById("appContent").style.display = "none";
 
     }
 
 }
 
 
-/* خروج از حساب */
+/* =========================================
+   خروج از حساب
+========================================= */
+
 function logout() {
 
     localStorage.removeItem(LOGIN_KEY);
-
     localStorage.removeItem(USER_KEY);
 
     databaseConnected = false;
+    internetConnected = false;
 
     document.getElementById("appContent").style.display = "none";
 
     document.getElementById("loginScreen").style.display = "block";
 
     document.getElementById("userId").value = "";
-
     document.getElementById("userPassword").value = "";
 
     document.getElementById("loginMessage").textContent = "";
 
     document.getElementById("connectionStatus").className = "";
-
     document.getElementById("connectionStatus").textContent = "";
+    document.getElementById("connectionStatus").style.display = "none";
+
+    document.getElementById("partsTable").innerHTML = "";
+    document.getElementById("newsSection").innerHTML = "";
+
+    document.getElementById("updateTime").textContent =
+        "در انتظار دریافت اطلاعات...";
 
 }
 
 
-/* بررسی مخفی اینترنت هر ۱۰ ثانیه */
-setInterval(() => {
+/* =========================================
+   بررسی اعتبار کاربر هر ۳۰ ثانیه
+========================================= */
 
-    monitorConnections();
+setInterval(async () => {
 
-}, 10000);
+    if (isLoggedIn()) {
 
-
-/* رفرش اطلاعات هر ۶۰ ثانیه */
-setInterval(() => {
-
-    if (
-        localStorage.getItem(LOGIN_KEY) === "true" &&
-        internetConnected &&
-        databaseConnected
-    ) {
-
-        refreshData();
+        await validateCurrentUser();
 
     }
 
-}, 60000);
+}, USER_CHECK_INTERVAL);
 
 
-/* اجرای اولیه */
+/* =========================================
+   بررسی اینترنت هر ۱۰ ثانیه
+========================================= */
+
+setInterval(async () => {
+
+    if (isLoggedIn()) {
+
+        await monitorConnections();
+
+    }
+
+}, INTERNET_CHECK_INTERVAL);
+
+
+/* =========================================
+   دریافت دوباره قطعات و خبرها هر ۶۰ ثانیه
+========================================= */
+
+setInterval(async () => {
+
+    if (!isLoggedIn()) return;
+
+    const valid = await validateCurrentUser();
+
+    if (valid) {
+        await refreshData();
+    }
+
+}, DATA_REFRESH_INTERVAL);
+
+
+/* =========================================
+   رفرش کامل صفحه هر ۱۰ دقیقه
+========================================= */
+
+/*
+   بعد از رفرش، ورود ذخیره‌شده بررسی می‌شود
+   و اعتبار کاربر دوباره از users.json خوانده می‌شود.
+*/
+
+setInterval(() => {
+
+    if (isLoggedIn()) {
+
+        window.location.reload();
+
+    }
+
+}, PAGE_REFRESH_INTERVAL);
+
+
+/* =========================================
+   بررسی کاربر هنگام برگشت به سایت
+========================================= */
+
+document.addEventListener("visibilitychange", async () => {
+
+    if (!document.hidden && isLoggedIn()) {
+
+        const valid = await validateCurrentUser();
+
+        if (valid) {
+            await monitorConnections();
+        }
+
+    }
+
+});
+
+
+/* بررسی هنگام بازگشت فوکوس به صفحه */
+window.addEventListener("focus", async () => {
+
+    if (isLoggedIn()) {
+
+        const valid = await validateCurrentUser();
+
+        if (valid) {
+            await monitorConnections();
+        }
+
+    }
+
+});
+
+
+/* =========================================
+   اجرای اولیه سایت
+========================================= */
+
 checkSavedLogin();
 
 
-/* ثبت سرویس‌ورکر برای PWA */
+/* =========================================
+   ثبت سرویس‌ورکر برای PWA
+========================================= */
+
 if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", () => {
