@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 
@@ -483,6 +482,7 @@ footer {
 
 </div>
 
+
 <script>
 
 /* =========================================
@@ -492,9 +492,6 @@ footer {
 const PARTS_URL = "parts.json";
 const NEWS_URL = "news.json";
 const USERS_URL = "users.json";
-
-const INTERNET_TEST_URL =
-    "https://www.gstatic.com/generate_204";
 
 
 /* =========================================
@@ -611,55 +608,22 @@ function setConnectionStatus(type) {
 
 /* =========================================
    بررسی اتصال اینترنت
+   بدون وابستگی به سرور خارجی
 ========================================= */
 
 async function checkInternet() {
 
-    if (!navigator.onLine) {
+    internetConnected = navigator.onLine;
 
-        internetConnected = false;
-
-        setConnectionStatus("internet");
-
-        return false;
-
-    }
-
-    const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-        controller.abort();
-    }, 5000);
-
-    try {
-
-        await fetch(
-            INTERNET_TEST_URL + "?t=" + Date.now(),
-            {
-                method: "GET",
-                mode: "no-cors",
-                cache: "no-store",
-                signal: controller.signal
-            }
-        );
-
-        clearTimeout(timeout);
-
-        internetConnected = true;
-
-        return true;
-
-    } catch (error) {
-
-        clearTimeout(timeout);
-
-        internetConnected = false;
+    if (!internetConnected) {
 
         setConnectionStatus("internet");
 
         return false;
 
     }
+
+    return true;
 
 }
 
@@ -680,6 +644,8 @@ window.addEventListener("offline", () => {
 /* واکنش به وصل شدن اینترنت */
 window.addEventListener("online", async () => {
 
+    internetConnected = true;
+
     if (isLoggedIn()) {
         await monitorConnections();
     }
@@ -689,6 +655,7 @@ window.addEventListener("online", async () => {
 
 /* =========================================
    دریافت فایل JSON
+   بدون استفاده از کش مرورگر
 ========================================= */
 
 async function fetchJSON(url) {
@@ -701,21 +668,25 @@ async function fetchJSON(url) {
 
     try {
 
+        const separator = url.includes("?") ? "&" : "?";
+
         const response = await fetch(
-            url + "?t=" + Date.now(),
+            url + separator + "t=" + Date.now(),
             {
                 cache: "no-store",
                 signal: controller.signal
             }
         );
 
-        clearTimeout(timeout);
-
         if (!response.ok) {
-            throw new Error("خطا در دریافت فایل");
+            throw new Error("خطا در دریافت فایل: " + response.status);
         }
 
-        return await response.json();
+        const data = await response.json();
+
+        clearTimeout(timeout);
+
+        return data;
 
     } catch (error) {
 
@@ -922,25 +893,36 @@ async function refreshData() {
         const online = await checkInternet();
 
         if (!online) {
+
             databaseConnected = false;
+
             return;
+
         }
 
-        /* دریافت قطعات و خبرها */
-        await Promise.all([
-            loadParts(),
-            loadNews()
-        ]);
+        /* دریافت قطعات */
+        await loadParts();
 
-        databaseConnected = true;
-
-        /* ثبت زمان آخرین دریافت موفق */
+        /* ثبت زمان دریافت موفق قطعات */
         lastRefreshTime = new Date();
 
         updateRefreshTime();
 
-        /* نمایش اطلاعات */
+        databaseConnected = true;
+
+        /* نمایش اطلاعات قطعات */
         setConnectionStatus("connected");
+
+        /* دریافت خبرنامه مستقل از قطعات */
+        try {
+
+            await loadNews();
+
+        } catch (newsError) {
+
+            console.error("خطا در دریافت خبرنامه:", newsError);
+
+        }
 
     } catch (error) {
 
@@ -948,7 +930,7 @@ async function refreshData() {
 
         databaseConnected = false;
 
-        if (internetConnected) {
+        if (navigator.onLine) {
             setConnectionStatus("database");
         } else {
             setConnectionStatus("internet");
@@ -970,7 +952,6 @@ async function refreshData() {
 /*
    هر کاربر باید در users.json وجود داشته باشد.
    مقدار Active باید برابر 1 باشد.
-   این بررسی فقط وضعیت فعال بودن را کنترل می‌کند.
 */
 
 async function validateCurrentUser() {
@@ -1030,15 +1011,9 @@ async function validateCurrentUser() {
 
         console.error("خطا در بررسی کاربر:", error);
 
-        /*
-           در صورت قطعی دیتابیس،
-           کاربر را بی‌دلیل از حساب خارج نمی‌کنیم.
-           اما اطلاعات سایت مخفی می‌شود.
-        */
-
         databaseConnected = false;
 
-        if (internetConnected) {
+        if (navigator.onLine) {
             setConnectionStatus("database");
         } else {
             setConnectionStatus("internet");
@@ -1161,7 +1136,7 @@ async function login() {
         localStorage.setItem(LOGIN_KEY, "true");
         localStorage.setItem(USER_KEY, userId);
 
-        showApp();
+        await showApp();
 
     } catch (error) {
 
@@ -1237,7 +1212,7 @@ function logout() {
     localStorage.removeItem(USER_KEY);
 
     databaseConnected = false;
-    internetConnected = false;
+    internetConnected = navigator.onLine;
 
     document.getElementById("appContent").style.display = "none";
 
@@ -1311,11 +1286,6 @@ setInterval(async () => {
 /* =========================================
    رفرش کامل صفحه هر ۱۰ دقیقه
 ========================================= */
-
-/*
-   بعد از رفرش، ورود ذخیره‌شده بررسی می‌شود
-   و اعتبار کاربر دوباره از users.json خوانده می‌شود.
-*/
 
 setInterval(() => {
 
