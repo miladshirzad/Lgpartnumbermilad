@@ -38,7 +38,8 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.endsWith('/parts.json') ||
-      url.pathname.endsWith('/news.json')) {
+      url.pathname.endsWith('/news.json') ||
+      url.pathname.endsWith('/notifications.json')) {
     event.respondWith(
       fetch(request).then(response => {
         if (response.ok) {
