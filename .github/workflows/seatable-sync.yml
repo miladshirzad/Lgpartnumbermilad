@@ -294,14 +294,27 @@ jobs:
           else
             git commit -m "Update parts news and users from SeaTable"
 
-            # دریافت آخرین تغییرات مخزن
-            git fetch origin main
+            # دریافت آخرین تغییرات و ارسال با تلاش مجدد در صورت تداخل هم‌زمان
+            PUSH_OK=false
+            for attempt in 1 2 3 4 5; do
+              echo "PUSH ATTEMPT: $attempt"
 
-            # هماهنگ‌سازی تغییرات قبل از ارسال
-            git rebase origin/main
+              git fetch origin main
+              git rebase origin/main
 
-            # ارسال اطلاعات به گیت‌هاب
-            git push origin HEAD:main
+              if git push origin HEAD:main; then
+                PUSH_OK=true
+                break
+              fi
+
+              echo "Push was rejected; retrying after refreshing main..."
+              sleep 3
+            done
+
+            if [ "$PUSH_OK" != "true" ]; then
+              echo "ERROR: Could not push after 5 attempts."
+              exit 1
+            fi
           fi
 
           echo "SAVE STEP END: $(date -u)"
