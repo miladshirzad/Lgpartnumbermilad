@@ -860,6 +860,9 @@ function showNextNotification() {
 }
 
 async function loadNotifications() {
+    // تا وقتی صف اعلان‌ها در حال نمایش است، با رفرش دوره‌ای از ابتدا شروع نکن.
+    if (currentNotification) return;
+
     const notifications = await fetchJSON(NOTIFICATIONS_URL);
     if (!Array.isArray(notifications)) {
         throw new Error("ساختار اعلان‌ها نامعتبر است");
