@@ -807,46 +807,51 @@ async function loadNews() {
 
 
 /* =========================================
-   دریافت و نمایش اعلان پاپ‌آپ
+   صف اعلان‌های پاپ‌آپ
+   هر اعلان جداگانه پس از تأیید ثبت می‌شود
 ========================================= */
 
-async function loadNotifications() {
-    const notifications = await fetchJSON(NOTIFICATIONS_URL);
-    if (!Array.isArray(notifications)) {
-        throw new Error("ساختار اعلان‌ها نامعتبر است");
-    }
+let notificationQueue = [];
+let currentNotification = null;
 
-    let seenNotifications = [];
+function getNotificationSignature(item) {
+    return [item["Titel"], item["Time"], item["Message"], item["Image"]]
+        .map(value => String(value || "").trim())
+        .join("|");
+}
+
+function getSeenNotifications() {
     try {
-        seenNotifications = JSON.parse(localStorage.getItem("lgparts_notifications_seen") || "[]");
-        if (!Array.isArray(seenNotifications)) seenNotifications = [];
+        const seen = JSON.parse(localStorage.getItem("lgparts_notifications_seen") || "[]");
+        return Array.isArray(seen) ? seen : [];
     } catch (error) {
-        seenNotifications = [];
+        return [];
     }
+}
 
-    const item = notifications.find(row => {
-        const enabled = String(row["Popup"] || "").trim().toLowerCase() === "yes";
-        const signature = [row["Titel"], row["Time"], row["Message"], row["Image"]].join("|");
-        return enabled && (row["Titel"] || row["Message"]) &&
-            !seenNotifications.includes(signature);
-    });
-
-    if (!item) return;
-
-    const signature = [item["Titel"], item["Time"], item["Message"], item["Image"]].join("|");
+function showNextNotification() {
     const overlay = document.getElementById("notificationOverlay");
     const image = document.getElementById("notificationImage");
 
-    document.getElementById("notificationTitle").textContent = item["Titel"] || "";
-    document.getElementById("notificationTime").textContent = item["Time"] || "";
-    document.getElementById("notificationMessage").textContent = item["Message"] || "";
+    if (notificationQueue.length === 0) {
+        currentNotification = null;
+        overlay.style.display = "none";
+        return;
+    }
 
-    const imageUrl = String(item["Image"] || "").trim();
-    if (/^https?:\/\//i.test(imageUrl)) {
+    currentNotification = notificationQueue.shift();
+
+    document.getElementById("notificationTitle").textContent = currentNotification["Titel"] || "";
+    document.getElementById("notificationTime").textContent = currentNotification["Time"] || "";
+    document.getElementById("notificationMessage").textContent = currentNotification["Message"] || "";
+
+    const imageUrl = String(currentNotification["Image"] || "").trim();
+    if (/^https?:\\/\\//i.test(imageUrl)) {
+        image.onerror = () => { image.style.display = "none"; };
         image.src = imageUrl;
         image.style.display = "block";
-        image.onerror = () => { image.style.display = "none"; };
     } else {
+        image.onerror = null;
         image.removeAttribute("src");
         image.style.display = "none";
     }
@@ -854,24 +859,33 @@ async function loadNotifications() {
     overlay.style.display = "flex";
 }
 
-document.getElementById("notificationClose").addEventListener("click", () => {
-    const title = document.getElementById("notificationTitle").textContent;
-    const time = document.getElementById("notificationTime").textContent;
-    const message = document.getElementById("notificationMessage").textContent;
-    const image = document.getElementById("notificationImage").getAttribute("src") || "";
-    const signature = [title, time, message, image].join("|");
-
-    let seen = [];
-    try {
-        seen = JSON.parse(localStorage.getItem("lgparts_notifications_seen") || "[]");
-        if (!Array.isArray(seen)) seen = [];
-    } catch (error) {
-        seen = [];
+async function loadNotifications() {
+    const notifications = await fetchJSON(NOTIFICATIONS_URL);
+    if (!Array.isArray(notifications)) {
+        throw new Error("ساختار اعلان‌ها نامعتبر است");
     }
-    if (!seen.includes(signature)) seen.push(signature);
-    localStorage.setItem("lgparts_notifications_seen", JSON.stringify(seen));
 
-    document.getElementById("notificationOverlay").style.display = "none";
+    const seen = getSeenNotifications();
+    notificationQueue = notifications.filter(item => {
+        const enabled = String(item["Popup"] || "").trim().toLowerCase() === "yes";
+        const hasContent = item["Titel"] || item["Message"];
+        return enabled && hasContent && !seen.includes(getNotificationSignature(item));
+    });
+
+    showNextNotification();
+}
+
+document.getElementById("notificationClose").addEventListener("click", () => {
+    if (currentNotification) {
+        const seen = getSeenNotifications();
+        const signature = getNotificationSignature(currentNotification);
+        if (!seen.includes(signature)) {
+            seen.push(signature);
+            localStorage.setItem("lgparts_notifications_seen", JSON.stringify(seen));
+        }
+    }
+
+    showNextNotification();
 });
 
 /* =========================================
