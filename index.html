@@ -323,10 +323,11 @@ footer {
 .notification-box img {
     display: none;
     width: 100%;
-    max-height: 230px;
+    height: auto;
+    max-height: 320px;
     object-fit: contain;
     border-radius: 9px;
-    margin-bottom: 12px;
+    margin: 10px 0 12px;
 }
 .notification-title {
     font-size: 16px;
@@ -430,9 +431,9 @@ footer {
 <!-- پنجره اعلان‌ها -->
 <div class="notification-overlay" id="notificationOverlay">
     <div class="notification-box" role="dialog" aria-modal="true">
-        <img id="notificationImage" alt="">
         <div class="notification-title" id="notificationTitle"></div>
         <div class="notification-time" id="notificationTime"></div>
+        <img id="notificationImage" alt="">
         <div class="notification-message" id="notificationMessage"></div>
         <button class="notification-close" id="notificationClose">متوجه شدم</button>
     </div>
