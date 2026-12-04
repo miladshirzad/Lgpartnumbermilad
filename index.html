@@ -870,10 +870,13 @@ async function loadNotifications() {
     }
 
     const seen = getSeenNotifications();
+    // پارامتر test=4 فقط برای آزمایش دستی است و محدودیت «فقط یک‌بار» را دور می‌زند.
+    const forcePreview = new URLSearchParams(window.location.search).get("test") === "4";
     notificationQueue = notifications.filter(item => {
         const enabled = String(item["Popup"] || "").trim() === "1";
         const hasContent = item["Titel"] || item["Message"];
-        return enabled && hasContent && !seen.includes(getNotificationSignature(item));
+        return enabled && hasContent &&
+            (forcePreview || !seen.includes(getNotificationSignature(item)));
     });
 
     showNextNotification();
