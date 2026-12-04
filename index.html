@@ -297,6 +297,67 @@ footer {
     }
 }
 
+
+/* پنجره اعلان */
+.notification-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.48);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+.notification-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fffdf8;
+    border: 1px solid #eee8dc;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.18);
+}
+.notification-box img {
+    display: none;
+    width: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    border-radius: 9px;
+    margin-bottom: 12px;
+}
+.notification-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #49443a;
+    margin-bottom: 8px;
+}
+.notification-time {
+    font-size: 10px;
+    color: #aaa;
+    margin-bottom: 8px;
+}
+.notification-message {
+    font-size: 13px;
+    line-height: 1.9;
+    color: #555;
+    white-space: pre-wrap;
+}
+.notification-close {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #eee7d9;
+    color: #514638;
+    font-family: Tahoma, Arial, sans-serif;
+    cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -366,6 +427,17 @@ footer {
 
 </div>
 
+<!-- پنجره اعلان‌ها -->
+<div class="notification-overlay" id="notificationOverlay">
+    <div class="notification-box" role="dialog" aria-modal="true">
+        <img id="notificationImage" alt="">
+        <div class="notification-title" id="notificationTitle"></div>
+        <div class="notification-time" id="notificationTime"></div>
+        <div class="notification-message" id="notificationMessage"></div>
+        <button class="notification-close" id="notificationClose">متوجه شدم</button>
+    </div>
+</div>
+
 
 <script>
 
@@ -375,6 +447,7 @@ footer {
 
 const PARTS_URL = "parts.json";
 const NEWS_URL = "news.json";
+const NOTIFICATIONS_URL = "notifications.json";
 /* =========================================
    زمان‌بندی بررسی‌ها
 ========================================= */
@@ -734,6 +807,47 @@ async function loadNews() {
 
 
 /* =========================================
+   دریافت و نمایش اعلان پاپ‌آپ
+========================================= */
+
+async function loadNotifications() {
+    const notifications = await fetchJSON(NOTIFICATIONS_URL);
+    if (!Array.isArray(notifications)) {
+        throw new Error("ساختار اعلان‌ها نامعتبر است");
+    }
+
+    const item = notifications.find(row =>
+        String(row["Popup"] || "").trim().toLowerCase() === "yes" &&
+        (row["Titel"] || row["Message"])
+    );
+
+    if (!item) return;
+
+    const overlay = document.getElementById("notificationOverlay");
+    const image = document.getElementById("notificationImage");
+
+    document.getElementById("notificationTitle").textContent = item["Titel"] || "";
+    document.getElementById("notificationTime").textContent = item["Time"] || "";
+    document.getElementById("notificationMessage").textContent = item["Message"] || "";
+
+    const imageUrl = String(item["Image"] || "").trim();
+    if (/^https?:\/\//i.test(imageUrl)) {
+        image.src = imageUrl;
+        image.style.display = "block";
+        image.onerror = () => { image.style.display = "none"; };
+    } else {
+        image.removeAttribute("src");
+        image.style.display = "none";
+    }
+
+    overlay.style.display = "flex";
+}
+
+document.getElementById("notificationClose").addEventListener("click", () => {
+    document.getElementById("notificationOverlay").style.display = "none";
+});
+
+/* =========================================
    به‌روزرسانی اطلاعات سایت
 ========================================= */
 
@@ -778,6 +892,13 @@ async function refreshData() {
 
             console.error("خطا در دریافت خبرنامه:", newsError);
 
+        }
+
+        /* دریافت اعلان‌ها به‌صورت مستقل */
+        try {
+            await loadNotifications();
+        } catch (notificationError) {
+            console.error("خطا در دریافت اعلان‌ها:", notificationError);
         }
 
     } catch (error) {
