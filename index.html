@@ -871,7 +871,7 @@ async function loadNotifications() {
 
     const seen = getSeenNotifications();
     notificationQueue = notifications.filter(item => {
-        const enabled = String(item["Popup"] || "").trim().toLowerCase() === "yes";
+        const enabled = String(item["Popup"] || "").trim() === "1";
         const hasContent = item["Titel"] || item["Message"];
         return enabled && hasContent && !seen.includes(getNotificationSignature(item));
     });
