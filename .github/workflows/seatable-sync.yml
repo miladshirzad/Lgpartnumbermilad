@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# جلوگیری از اجرای هم‌زمان چند Sync
+concurrency:
+  group: seatable-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -19,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       # نصب پایتون
       - name: Setup Python
@@ -84,7 +90,7 @@ jobs:
 
           part_rows = get_all_rows(base, "Parts")
 
-          # گزارش تشخیصی برای بررسی دریافت ردیف‌ها
+          # گزارش تشخیصی
           print("====================================")
           print("PARTS DIAGNOSTIC REPORT")
           print("TOTAL ROWS FROM SEATABLE:", len(part_rows))
@@ -98,7 +104,7 @@ jobs:
 
           print(json.dumps(all_keys, ensure_ascii=False))
 
-          # نمایش ردیف‌های ۱۸ تا ۲۵ برای بررسی قطعه ۲۲
+          # نمایش ردیف‌های ۱۸ تا ۲۵
           print("ROWS 18 TO 25:")
 
           for index, row in enumerate(part_rows, start=1):
@@ -119,7 +125,6 @@ jobs:
 
           parts = []
 
-          # تبدیل ردیف‌های SeaTable به اطلاعات قطعات
           for row in part_rows:
               part_number = row.get("Part Number")
               part_name = row.get("Part Name")
@@ -133,7 +138,6 @@ jobs:
                       price = value
                       break
 
-              # حذف ردیف‌هایی که شماره و نام قطعه ندارند
               if not part_number and not part_name:
                   continue
 
@@ -144,7 +148,7 @@ jobs:
                   "Sort Order": sort_order
               })
 
-          # مرتب‌سازی قطعات بر اساس Sort Order
+          # مرتب‌سازی قطعات
           def sort_key(item):
               value = item["Sort Order"]
               try:
@@ -193,7 +197,6 @@ jobs:
               password = row.get("Password")
               active = row.get("Active")
 
-              # فقط کاربران دارای اطلاعات و فعال
               if user_id is None or password is None:
                   continue
 
@@ -241,5 +244,13 @@ jobs:
             echo "No changes"
           else
             git commit -m "Update parts news and users from SeaTable"
-            git push
+
+            # دریافت آخرین تغییرات مخزن
+            git fetch origin main
+
+            # هماهنگ کردن تغییرات جدید با مخزن
+            git rebase origin/main
+
+            # ارسال اطلاعات به گیت‌هاب
+            git push origin HEAD:main
           fi
