@@ -205,6 +205,34 @@ jobs:
           report_time("NEWS PROCESSING", timer)
 
           # -------------------------------
+          # بخش سوم: دریافت اعلان‌ها
+          # -------------------------------
+
+          timer = perf_counter()
+          notification_rows = get_all_rows(base, "Notifications")
+          report_time("NOTIFICATIONS TABLE DOWNLOAD", timer)
+
+          notifications = []
+
+          for row in notification_rows:
+              title = row.get("Titel")
+              message = row.get("Message")
+
+              if not title and not message:
+                  continue
+
+              notifications.append({
+                  "Titel": title or "",
+                  "Time": row.get("Time") or "",
+                  "Message": message or "",
+                  "Image": row.get("Image") or "",
+                  "Popup": row.get("Popup") or "",
+                  "Push": row.get("Push") or ""
+              })
+
+          print("NOTIFICATIONS PUBLISHED:", len(notifications))
+
+          # -------------------------------
           # بخش چهارم: ساخت فایل‌های JSON
           # -------------------------------
 
@@ -215,6 +243,9 @@ jobs:
 
           with open("news.json", "w", encoding="utf-8") as f:
               json.dump(news, f, ensure_ascii=False, indent=2)
+
+          with open("notifications.json", "w", encoding="utf-8") as f:
+              json.dump(notifications, f, ensure_ascii=False, indent=2)
 
           report_time("JSON FILES WRITING", timer)
 
@@ -239,7 +270,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add parts.json news.json
+          git add parts.json news.json notifications.json
 
           if git diff --cached --quiet; then
             echo "No changes"
