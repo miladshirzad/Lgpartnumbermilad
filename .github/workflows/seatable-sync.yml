@@ -34,7 +34,10 @@ jobs:
 
       # نصب کتابخانه SeaTable
       - name: Install SeaTable API
-        run: pip install seatable-api
+        run: |
+          echo "INSTALL START: $(date -u)"
+          pip install seatable-api
+          echo "INSTALL END: $(date -u)"
 
       # دریافت اطلاعات قطعات، اخبار و کاربران
       - name: Download data from SeaTable
@@ -42,24 +45,42 @@ jobs:
           SEATABLE_API_TOKEN: ${{ secrets.SEATABLE_API_TOKEN }}
           SEATABLE_USERS_TOKEN: ${{ secrets.SEATABLE_USERS_TOKEN }}
         run: |
+          echo "DATA DOWNLOAD STEP START: $(date -u)"
+
           python - <<'PY'
           import os
           import json
+          from time import perf_counter
+          from datetime import datetime, timezone
           from seatable_api import Base
 
+          sync_start = perf_counter()
+
+          def report_time(label, start):
+              print(f"TIME - {label}: {perf_counter() - start:.2f} seconds")
+
+          print("====================================")
+          print("SYNC TIMING REPORT")
+          print("PYTHON START UTC:", datetime.now(timezone.utc).isoformat())
+          print("====================================")
+
           # اتصال به دیتابیس قطعات و اخبار
+          timer = perf_counter()
           base = Base(
               os.environ["SEATABLE_API_TOKEN"],
               "https://cloud.seatable.io"
           )
           base.auth()
+          report_time("PARTS/NEWS DATABASE AUTH", timer)
 
           # اتصال جداگانه به دیتابیس کاربران
+          timer = perf_counter()
           users_base = Base(
               os.environ["SEATABLE_USERS_TOKEN"],
               "https://cloud.seatable.io"
           )
           users_base.auth()
+          report_time("USERS DATABASE AUTH", timer)
 
           # تابع دریافت تمام ردیف‌های یک جدول
           def get_all_rows(connection, table_name):
@@ -88,7 +109,9 @@ jobs:
           # بخش اول: دریافت قطعات
           # -------------------------------
 
+          timer = perf_counter()
           part_rows = get_all_rows(base, "Parts")
+          report_time("PARTS TABLE DOWNLOAD", timer)
 
           # گزارش تشخیصی برای بررسی دریافت ردیف‌ها
           print("====================================")
@@ -116,6 +139,8 @@ jobs:
                   )
 
           print("====================================")
+
+          timer = perf_counter()
 
           price_keys = [
               key for key in all_keys
@@ -161,12 +186,17 @@ jobs:
           parts.sort(key=sort_key)
 
           print("PARTS AFTER FILTER:", len(parts))
+          report_time("PARTS PROCESSING", timer)
 
           # -------------------------------
           # بخش دوم: دریافت اخبار
           # -------------------------------
 
+          timer = perf_counter()
           news_rows = get_all_rows(base, "News")
+          report_time("NEWS TABLE DOWNLOAD", timer)
+
+          timer = perf_counter()
           news = []
 
           for row in news_rows:
@@ -183,15 +213,20 @@ jobs:
                   "Date": date or ""
               })
 
+          report_time("NEWS PROCESSING", timer)
+
           # -------------------------------
           # بخش سوم: دریافت کاربران
           # -------------------------------
 
+          timer = perf_counter()
           user_rows = get_all_rows(
               users_base,
               "LG_Parts_Users_Test_2"
           )
+          report_time("USERS TABLE DOWNLOAD", timer)
 
+          timer = perf_counter()
           users = []
 
           for row in user_rows:
@@ -212,9 +247,13 @@ jobs:
                   "Active": "1"
               })
 
+          report_time("USERS PROCESSING", timer)
+
           # -------------------------------
           # بخش چهارم: ساخت فایل‌های JSON
           # -------------------------------
+
+          timer = perf_counter()
 
           with open("parts.json", "w", encoding="utf-8") as f:
               json.dump(parts, f, ensure_ascii=False, indent=2)
@@ -225,19 +264,27 @@ jobs:
           with open("users.json", "w", encoding="utf-8") as f:
               json.dump(users, f, ensure_ascii=False, indent=2)
 
+          report_time("JSON FILES WRITING", timer)
+
           print("====================================")
           print("FINAL SYNC REPORT")
           print("Parts published:", len(parts))
           print("News published:", len(news))
           print("Active users published:", len(users))
+          print("TOTAL PYTHON SYNC TIME:", round(perf_counter() - sync_start, 2), "seconds")
+          print("PYTHON END UTC:", datetime.now(timezone.utc).isoformat())
           print("Sync completed successfully.")
           print("====================================")
 
           PY
 
+          echo "DATA DOWNLOAD STEP END: $(date -u)"
+
       # ذخیره تغییرات در گیت‌هاب
       - name: Save updated data
         run: |
+          echo "SAVE STEP START: $(date -u)"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -257,3 +304,5 @@ jobs:
             # ارسال اطلاعات به گیت‌هاب
             git push origin HEAD:main
           fi
+
+          echo "SAVE STEP END: $(date -u)"
