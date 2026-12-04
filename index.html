@@ -816,11 +816,19 @@ async function loadNotifications() {
         throw new Error("ساختار اعلان‌ها نامعتبر است");
     }
 
+    let seenNotifications = [];
+    try {
+        seenNotifications = JSON.parse(localStorage.getItem("lgparts_notifications_seen") || "[]");
+        if (!Array.isArray(seenNotifications)) seenNotifications = [];
+    } catch (error) {
+        seenNotifications = [];
+    }
+
     const item = notifications.find(row => {
         const enabled = String(row["Popup"] || "").trim().toLowerCase() === "yes";
         const signature = [row["Titel"], row["Time"], row["Message"], row["Image"]].join("|");
         return enabled && (row["Titel"] || row["Message"]) &&
-            localStorage.getItem("lgparts_notification_seen") !== signature;
+            !seenNotifications.includes(signature);
     });
 
     if (!item) return;
@@ -851,7 +859,18 @@ document.getElementById("notificationClose").addEventListener("click", () => {
     const time = document.getElementById("notificationTime").textContent;
     const message = document.getElementById("notificationMessage").textContent;
     const image = document.getElementById("notificationImage").getAttribute("src") || "";
-    localStorage.setItem("lgparts_notification_seen", [title, time, message, image].join("|"));
+    const signature = [title, time, message, image].join("|");
+
+    let seen = [];
+    try {
+        seen = JSON.parse(localStorage.getItem("lgparts_notifications_seen") || "[]");
+        if (!Array.isArray(seen)) seen = [];
+    } catch (error) {
+        seen = [];
+    }
+    if (!seen.includes(signature)) seen.push(signature);
+    localStorage.setItem("lgparts_notifications_seen", JSON.stringify(seen));
+
     document.getElementById("notificationOverlay").style.display = "none";
 });
 
