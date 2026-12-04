@@ -55,16 +55,6 @@ header h1 {
     text-align: left;
 }
 
-.logout-button {
-    background: #eee5d8;
-    color: #665c4d;
-    border: 1px solid #e3d8c8;
-    border-radius: 7px;
-    padding: 6px 12px;
-    font-size: 11px;
-    cursor: pointer;
-}
-
 /* پیام‌های قطع اتصال */
 #connectionStatus {
     display: none;
@@ -265,71 +255,6 @@ footer {
     padding: 22px 10px;
 }
 
-/* صفحه ورود */
-#loginScreen {
-    width: calc(100% - 30px);
-    max-width: 360px;
-    margin: 70px auto;
-    padding: 25px;
-    background: #fffdf8;
-    border: 1px solid #eee8dc;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
-}
-
-#loginScreen h2 {
-    text-align: center;
-    font-size: 19px;
-    color: #514638;
-    margin-top: 0;
-    margin-bottom: 22px;
-}
-
-.login-input {
-    width: 100%;
-    padding: 12px;
-    margin-bottom: 12px;
-    border: 1px solid #e8e0d3;
-    background: #fff;
-    border-radius: 8px;
-    font-family: Tahoma;
-    font-size: 13px;
-    outline: none;
-}
-
-.login-input:focus {
-    border-color: #c9b99d;
-}
-
-.login-button {
-    width: 100%;
-    padding: 12px;
-    background: #e9dfcc;
-    color: #514638;
-    border: none;
-    border-radius: 8px;
-    font-family: Tahoma;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.login-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-#loginMessage {
-    color: #b3261e;
-    font-size: 12px;
-    text-align: center;
-    margin-top: 12px;
-    line-height: 1.8;
-}
-
-#appContent {
-    display: none;
-}
-
 /* موبایل‌های کوچک */
 @media (max-width: 360px) {
 
@@ -380,39 +305,6 @@ footer {
 <!-- پیام قطعی اینترنت یا دیتابیس -->
 <div id="connectionStatus"></div>
 
-<!-- صفحه ورود -->
-<div id="loginScreen">
-
-    <h2>ورود به LG Parts</h2>
-
-    <input
-        id="userId"
-        class="login-input"
-        type="text"
-        placeholder="شناسه کاربری"
-        autocomplete="username"
-    >
-
-    <input
-        id="userPassword"
-        class="login-input"
-        type="password"
-        placeholder="رمز عبور"
-        autocomplete="current-password"
-    >
-
-    <button
-        id="loginButton"
-        class="login-button"
-        onclick="login()"
-    >
-        ورود به سایت
-    </button>
-
-    <div id="loginMessage"></div>
-
-</div>
-
 <!-- محتوای سایت -->
 <div id="appContent">
 
@@ -420,16 +312,8 @@ footer {
 
         <h1>LG Parts | فهرست قطعات</h1>
 
-        <div class="top-tools">
-
-            <div id="updateTime">
-                در انتظار دریافت اطلاعات...
-            </div>
-
-            <button class="logout-button" onclick="logout()">
-                خروج
-            </button>
-
+        <div id="updateTime">
+            در انتظار دریافت اطلاعات...
         </div>
 
     </header>
@@ -491,24 +375,12 @@ footer {
 
 const PARTS_URL = "parts.json";
 const NEWS_URL = "news.json";
-const USERS_URL = "users.json";
-
-
-/* =========================================
-   تنظیمات ورود کاربران
-========================================= */
-
-const LOGIN_KEY = "lg_parts_logged_in";
-const USER_KEY = "lg_parts_user_id";
-
-
 /* =========================================
    زمان‌بندی بررسی‌ها
 ========================================= */
 
 const INTERNET_CHECK_INTERVAL = 10000;
 const DATA_REFRESH_INTERVAL = 60000;
-const USER_CHECK_INTERVAL = 30000;
 const PAGE_REFRESH_INTERVAL = 600000;
 
 
@@ -520,7 +392,6 @@ let internetConnected = false;
 let databaseConnected = false;
 
 let isRefreshing = false;
-let isCheckingUser = false;
 
 let lastRefreshTime = null;
 
@@ -550,17 +421,6 @@ function updateRefreshTime() {
 
     document.getElementById("updateTime").textContent =
         "آخرین دریافت: " + getPersianDate(lastRefreshTime);
-
-}
-
-
-/* بررسی وضعیت ورود */
-function isLoggedIn() {
-
-    return (
-        localStorage.getItem(LOGIN_KEY) === "true" &&
-        !!localStorage.getItem(USER_KEY)
-    );
 
 }
 
@@ -634,9 +494,7 @@ window.addEventListener("offline", () => {
     internetConnected = false;
     databaseConnected = false;
 
-    if (isLoggedIn()) {
-        setConnectionStatus("internet");
-    }
+    setConnectionStatus("internet");
 
 });
 
@@ -646,9 +504,7 @@ window.addEventListener("online", async () => {
 
     internetConnected = true;
 
-    if (isLoggedIn()) {
-        await monitorConnections();
-    }
+    await monitorConnections();
 
 });
 
@@ -883,7 +739,7 @@ async function loadNews() {
 
 async function refreshData() {
 
-    if (isRefreshing || !isLoggedIn()) return;
+    if (isRefreshing) return;
 
     isRefreshing = true;
 
@@ -946,97 +802,10 @@ async function refreshData() {
 
 
 /* =========================================
-   بررسی اعتبار کاربر از دیتابیس
-========================================= */
-
-/*
-   هر کاربر باید در users.json وجود داشته باشد.
-   مقدار Active باید برابر 1 باشد.
-*/
-
-async function validateCurrentUser() {
-
-    if (!isLoggedIn() || isCheckingUser) {
-        return false;
-    }
-
-    isCheckingUser = true;
-
-    try {
-
-        const online = await checkInternet();
-
-        if (!online) {
-
-            setConnectionStatus("internet");
-
-            return false;
-
-        }
-
-        const userId =
-            localStorage.getItem(USER_KEY);
-
-        const users = await fetchJSON(USERS_URL);
-
-        if (!Array.isArray(users)) {
-            throw new Error("ساختار کاربران نامعتبر است");
-        }
-
-        const currentUser = users.find(item => {
-
-            return (
-                String(item["User ID"]) === String(userId)
-            );
-
-        });
-
-        /* اگر کاربر وجود نداشت یا غیرفعال بود */
-        if (
-            !currentUser ||
-            String(currentUser["Active"]) !== "1"
-        ) {
-
-            alert("دسترسی این حساب غیرفعال شده است.");
-
-            logout();
-
-            return false;
-
-        }
-
-        return true;
-
-    } catch (error) {
-
-        console.error("خطا در بررسی کاربر:", error);
-
-        databaseConnected = false;
-
-        if (navigator.onLine) {
-            setConnectionStatus("database");
-        } else {
-            setConnectionStatus("internet");
-        }
-
-        return false;
-
-    } finally {
-
-        isCheckingUser = false;
-
-    }
-
-}
-
-
-/* =========================================
    بررسی اتصال‌ها
 ========================================= */
 
 async function monitorConnections() {
-
-    if (!isLoggedIn()) return;
 
     const online = await checkInternet();
 
@@ -1063,205 +832,12 @@ async function monitorConnections() {
 
 
 /* =========================================
-   ورود کاربران
-========================================= */
-
-async function login() {
-
-    const userId =
-        document.getElementById("userId").value.trim();
-
-    const password =
-        document.getElementById("userPassword").value.trim();
-
-    const message =
-        document.getElementById("loginMessage");
-
-    const loginButton =
-        document.getElementById("loginButton");
-
-    message.textContent = "";
-
-    if (!userId || !password) {
-
-        message.textContent =
-            "شناسه و رمز عبور را وارد کنید";
-
-        return;
-
-    }
-
-    loginButton.disabled = true;
-    loginButton.textContent = "در حال بررسی...";
-
-    try {
-
-        const online = await checkInternet();
-
-        if (!online) {
-
-            message.textContent =
-                "عدم اتصال به اینترنت";
-
-            return;
-
-        }
-
-        const users = await fetchJSON(USERS_URL);
-
-        if (!Array.isArray(users)) {
-            throw new Error("ساختار کاربران نامعتبر است");
-        }
-
-        const user = users.find(item => {
-
-            return (
-                String(item["User ID"]) === userId &&
-                String(item["Password"]) === password &&
-                String(item["Active"]) === "1"
-            );
-
-        });
-
-        if (!user) {
-
-            message.textContent =
-                "شناسه یا رمز عبور اشتباه است یا حساب غیرفعال شده است";
-
-            return;
-
-        }
-
-        /* ذخیره وضعیت ورود */
-        localStorage.setItem(LOGIN_KEY, "true");
-        localStorage.setItem(USER_KEY, userId);
-
-        await showApp();
-
-    } catch (error) {
-
-        console.error("خطای ورود:", error);
-
-        message.textContent =
-            "عدم اتصال به دیتابیس یا دریافت اطلاعات کاربران";
-
-    } finally {
-
-        loginButton.disabled = false;
-        loginButton.textContent = "ورود به سایت";
-
-    }
-
-}
-
-
-/* =========================================
-   نمایش سایت پس از ورود
-========================================= */
-
-async function showApp() {
-
-    document.getElementById("loginScreen").style.display = "none";
-
-    document.getElementById("appContent").style.display = "block";
-
-    document.getElementById("dataArea").style.display = "none";
-
-    /*
-       پیش از نمایش اطلاعات،
-       اعتبار کاربر دوباره بررسی می‌شود.
-    */
-
-    const valid = await validateCurrentUser();
-
-    if (!valid) return;
-
-    await refreshData();
-
-}
-
-
-/* =========================================
-   بررسی ورود ذخیره‌شده هنگام باز شدن سایت
-========================================= */
-
-async function checkSavedLogin() {
-
-    if (isLoggedIn()) {
-
-        await showApp();
-
-    } else {
-
-        document.getElementById("loginScreen").style.display = "block";
-
-        document.getElementById("appContent").style.display = "none";
-
-    }
-
-}
-
-
-/* =========================================
-   خروج از حساب
-========================================= */
-
-function logout() {
-
-    localStorage.removeItem(LOGIN_KEY);
-    localStorage.removeItem(USER_KEY);
-
-    databaseConnected = false;
-    internetConnected = navigator.onLine;
-
-    document.getElementById("appContent").style.display = "none";
-
-    document.getElementById("loginScreen").style.display = "block";
-
-    document.getElementById("userId").value = "";
-    document.getElementById("userPassword").value = "";
-
-    document.getElementById("loginMessage").textContent = "";
-
-    document.getElementById("connectionStatus").className = "";
-    document.getElementById("connectionStatus").textContent = "";
-    document.getElementById("connectionStatus").style.display = "none";
-
-    document.getElementById("partsTable").innerHTML = "";
-    document.getElementById("newsSection").innerHTML = "";
-
-    document.getElementById("updateTime").textContent =
-        "در انتظار دریافت اطلاعات...";
-
-}
-
-
-/* =========================================
-   بررسی اعتبار کاربر هر ۳۰ ثانیه
-========================================= */
-
-setInterval(async () => {
-
-    if (isLoggedIn()) {
-
-        await validateCurrentUser();
-
-    }
-
-}, USER_CHECK_INTERVAL);
-
-
-/* =========================================
    بررسی اینترنت هر ۱۰ ثانیه
 ========================================= */
 
 setInterval(async () => {
 
-    if (isLoggedIn()) {
-
-        await monitorConnections();
-
-    }
+    await monitorConnections();
 
 }, INTERNET_CHECK_INTERVAL);
 
@@ -1272,13 +848,7 @@ setInterval(async () => {
 
 setInterval(async () => {
 
-    if (!isLoggedIn()) return;
-
-    const valid = await validateCurrentUser();
-
-    if (valid) {
-        await refreshData();
-    }
+    await refreshData();
 
 }, DATA_REFRESH_INTERVAL);
 
@@ -1289,11 +859,7 @@ setInterval(async () => {
 
 setInterval(() => {
 
-    if (isLoggedIn()) {
-
-        window.location.reload();
-
-    }
+    window.location.reload();
 
 }, PAGE_REFRESH_INTERVAL);
 
@@ -1304,14 +870,8 @@ setInterval(() => {
 
 document.addEventListener("visibilitychange", async () => {
 
-    if (!document.hidden && isLoggedIn()) {
-
-        const valid = await validateCurrentUser();
-
-        if (valid) {
-            await monitorConnections();
-        }
-
+    if (!document.hidden) {
+        await monitorConnections();
     }
 
 });
@@ -1320,15 +880,7 @@ document.addEventListener("visibilitychange", async () => {
 /* بررسی هنگام بازگشت فوکوس به صفحه */
 window.addEventListener("focus", async () => {
 
-    if (isLoggedIn()) {
-
-        const valid = await validateCurrentUser();
-
-        if (valid) {
-            await monitorConnections();
-        }
-
-    }
+    await monitorConnections();
 
 });
 
@@ -1337,7 +889,7 @@ window.addEventListener("focus", async () => {
    اجرای اولیه سایت
 ========================================= */
 
-checkSavedLogin();
+refreshData();
 
 
 /* =========================================
