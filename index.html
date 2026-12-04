@@ -847,7 +847,7 @@ function showNextNotification() {
     document.getElementById("notificationMessage").textContent = currentNotification["Message"] || "";
 
     const imageUrl = String(currentNotification["Image"] || "").trim();
-    if (/^https?:\\/\\//i.test(imageUrl)) {
+    if (/^https?:\/\//i.test(imageUrl)) {
         image.onerror = () => { image.style.display = "none"; };
         image.src = imageUrl;
         image.style.display = "block";
