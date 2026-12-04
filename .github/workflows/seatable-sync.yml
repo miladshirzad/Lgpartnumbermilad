@@ -1,4 +1,4 @@
-name: Sync SeaTable Parts, News and Users
+name: Sync SeaTable Parts and News
 
 on:
   schedule:
@@ -42,7 +42,6 @@ jobs:
       - name: Download data from SeaTable
         env:
           SEATABLE_API_TOKEN: ${{ secrets.SEATABLE_API_TOKEN }}
-          SEATABLE_USERS_TOKEN: ${{ secrets.SEATABLE_USERS_TOKEN }}
         run: |
           echo "DATA DOWNLOAD STEP START: $(date -u)"
 
@@ -72,16 +71,7 @@ jobs:
           base.auth()
           report_time("PARTS/NEWS DATABASE AUTH", timer)
 
-          # اتصال جداگانه به دیتابیس کاربران
-          timer = perf_counter()
-          users_base = Base(
-              os.environ["SEATABLE_USERS_TOKEN"],
-              "https://cloud.seatable.io"
-          )
-          users_base.auth()
-          report_time("USERS DATABASE AUTH", timer)
-
-          # تابع دریافت تمام ردیف‌های یک جدول
+                    # تابع دریافت تمام ردیف‌های یک جدول
           def get_all_rows(connection, table_name):
               all_rows = []
               start = 0
@@ -215,40 +205,6 @@ jobs:
           report_time("NEWS PROCESSING", timer)
 
           # -------------------------------
-          # بخش سوم: دریافت کاربران
-          # -------------------------------
-
-          timer = perf_counter()
-          user_rows = get_all_rows(
-              users_base,
-              "LG_Parts_Users_Test_2"
-          )
-          report_time("USERS TABLE DOWNLOAD", timer)
-
-          timer = perf_counter()
-          users = []
-
-          for row in user_rows:
-              user_id = row.get("User ID")
-              password = row.get("Password")
-              active = row.get("Active")
-
-              # فقط کاربران دارای اطلاعات و فعال
-              if user_id is None or password is None:
-                  continue
-
-              if str(active).strip() != "1":
-                  continue
-
-              users.append({
-                  "User ID": str(user_id).strip(),
-                  "Password": str(password).strip(),
-                  "Active": "1"
-              })
-
-          report_time("USERS PROCESSING", timer)
-
-          # -------------------------------
           # بخش چهارم: ساخت فایل‌های JSON
           # -------------------------------
 
@@ -260,16 +216,12 @@ jobs:
           with open("news.json", "w", encoding="utf-8") as f:
               json.dump(news, f, ensure_ascii=False, indent=2)
 
-          with open("users.json", "w", encoding="utf-8") as f:
-              json.dump(users, f, ensure_ascii=False, indent=2)
-
           report_time("JSON FILES WRITING", timer)
 
           print("====================================")
           print("FINAL SYNC REPORT")
           print("Parts published:", len(parts))
           print("News published:", len(news))
-          print("Active users published:", len(users))
           print("TOTAL PYTHON SYNC TIME:", round(perf_counter() - sync_start, 2), "seconds")
           print("PYTHON END UTC:", datetime.now(timezone.utc).isoformat())
           print("Sync completed successfully.")
@@ -287,7 +239,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add parts.json news.json users.json
+          git add parts.json news.json
 
           if git diff --cached --quiet; then
             echo "No changes"
