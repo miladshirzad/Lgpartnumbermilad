@@ -39,7 +39,7 @@ self.addEventListener('push', event => {
     badge: './icons/icon-192.png',
     data: { url: data.url || './' }
   };
-  if (data.image && /^https?:\\/\\//i.test(data.image)) options.image = data.image;
+  if (data.image && /^https?:\/\//i.test(data.image)) options.image = data.image;
   event.waitUntil(self.registration.showNotification(data.title || 'LG Parts', options));
 });
 
