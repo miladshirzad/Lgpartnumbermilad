@@ -4,13 +4,31 @@
 const PUSH_CONFIG = {
   supabaseUrl: "https://ehiuuezmjodhoweasjfn.supabase.co",
   supabaseAnonKey: "sb_publishable_rGDlhFO3LgHIJNPx9hm-DA_NiECuNWz",
-  vapidPublicKey: "BDORoJg3Vqb02EOUb0-LYUwlCtxG_V_uXA_7pEyzN7-7XYCjRjXLT5ZAyNxGUeid5s44ijC8XycTGRzg08HmSRk"
+  vapidPublicKey: "BM1JWNL1vWFomRpBbkUz9BInHeZcfJrchFY0RblOTVbFvH7eRUeE9OfVuBb3iiRW9a9-80KaKAZIPwpCPJV7f-U"
 };
 
 function urlBase64ToUint8Array(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
   return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+}
+
+async function getSubscriptionForCurrentVapid(registration) {
+  let subscription = await getSubscriptionForCurrentVapid(registration);
+  if (!subscription) return null;
+
+  const currentKey = subscription.options && subscription.options.applicationServerKey;
+  const expectedKey = urlBase64ToUint8Array(PUSH_CONFIG.vapidPublicKey);
+  const currentBytes = currentKey ? new Uint8Array(currentKey) : null;
+  const matches = currentBytes &&
+    currentBytes.length === expectedKey.length &&
+    currentBytes.every((value, index) => value === expectedKey[index]);
+
+  if (!matches) {
+    await subscription.unsubscribe();
+    subscription = null;
+  }
+  return subscription;
 }
 
 function setPushStatus(message, color) {
@@ -98,7 +116,7 @@ async function showExistingPushState() {
 
   try {
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
+    const subscription = await getSubscriptionForCurrentVapid(registration);
     if (!subscription) return;
 
     setPushStatus("اشتراک گوشی پیدا شد؛ در حال تأیید ذخیره آن در سرور...");
