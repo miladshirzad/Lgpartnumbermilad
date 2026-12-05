@@ -908,9 +908,9 @@ function showNextNotification() {
     if (window.playLgNotificationSound) window.playLgNotificationSound();
 }
 
-async function loadNotifications() {
-    // تا وقتی صف اعلان‌ها در حال نمایش است، با رفرش دوره‌ای از ابتدا شروع نکن.
-    if (currentNotification) return;
+async function loadNotifications(forceWorkerRun = false) {
+    // رفرش عادی نباید صف اعلان در حال نمایش را از نو بسازد.
+    if (currentNotification && !forceWorkerRun) return;
 
     const notifications = await fetchJSON(NOTIFICATIONS_URL);
     if (!Array.isArray(notifications)) {
@@ -918,16 +918,22 @@ async function loadNotifications() {
     }
 
     const seen = getSeenNotifications();
-    // پارامتر test=4 فقط برای آزمایش دستی است و محدودیت «فقط یک‌بار» را دور می‌زند.
-    const forcePreview = new URLSearchParams(window.location.search).get("test") === "4";
-    notificationQueue = notifications.filter(item => {
+    const forcePreview = forceWorkerRun ||
+        new URLSearchParams(window.location.search).get("test") === "4";
+    const ready = notifications.filter(item => {
         const enabled = String(item["Popup"] || "").trim() === "1";
         const hasContent = item["Titel"] || item["Message"];
         return enabled && hasContent &&
             (forcePreview || !seen.includes(getNotificationSignature(item)));
     });
 
-    showNextNotification();
+    if (forceWorkerRun) {
+        notificationQueue.push(...ready);
+    } else {
+        notificationQueue = ready;
+    }
+
+    if (!currentNotification) showNextNotification();
 }
 
 document.getElementById("notificationClose").addEventListener("click", () => {
@@ -942,6 +948,33 @@ document.getElementById("notificationClose").addEventListener("click", () => {
 
     showNextNotification();
 });
+
+/* =========================================
+   دریافت رویداد اجرای دستی Worker
+   هر اجرای جدید، پاپ‌آپ‌های فعال در SeaTable را دوباره نمایش می‌دهد.
+========================================= */
+
+let lastWorkerRunId = localStorage.getItem("lgparts_last_worker_run") || "";
+
+async function checkWorkerRun() {
+    try {
+        const response = await fetch("worker-run.json?_" + Date.now(), { cache: "no-store" });
+        if (!response.ok) return;
+
+        const runInfo = await response.json();
+        const runId = String(runInfo.run_id || "");
+        if (!runId || runId === lastWorkerRunId) return;
+
+        lastWorkerRunId = runId;
+        localStorage.setItem("lgparts_last_worker_run", runId);
+        await loadNotifications(true);
+    } catch (error) {
+        console.warn("بررسی اجرای Worker ناموفق بود:", error);
+    }
+}
+
+setInterval(checkWorkerRun, 5000);
+checkWorkerRun();
 
 /* =========================================
    به‌روزرسانی اطلاعات سایت
