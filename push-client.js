@@ -1,64 +1,119 @@
 /* LG Parts Web Push client.
-   Configure these two public values after creating the Supabase project. */
+   Supabase URL and anon key are public client settings.
+   The VAPID private key must remain only in GitHub Actions secrets. */
 const PUSH_CONFIG = {
   supabaseUrl: "SUPABASE_PROJECT_URL",
   supabaseAnonKey: "SUPABASE_ANON_KEY",
-  vapidPublicKey: "BDLJ_reVPMPnCyVjpQJWeHvlUF3d-60UlOyjrUafDV0Zj7nBklqSoK5rl0-7BZSIk3Ks-RgwLmD68KFd5vGxkVw"
+  vapidPublicKey: "BDORoJg3Vqb02EOUb0-LYUwlCtxG_V_uXA_7pEyzN7-7XYCjRjXLT5ZAyNxGUeid5s44ijC8XycTGRzg08HmSRk"
 };
 
 function urlBase64ToUint8Array(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
-  return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+}
+
+function setPushStatus(message, color) {
+  const status = document.getElementById("pushStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.style.color = color || "#777";
 }
 
 async function registerPushSubscription() {
   const button = document.getElementById("enablePushButton");
-  const status = document.getElementById("pushStatus");
+  if (!button) return;
+
   try {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-      throw new Error("مرورگر از Web Push پشتیبانی نمی‌کند.");
+    if (!window.isSecureContext) {
+      throw new Error("اعلان گوشی فقط روی اتصال امن HTTPS فعال می‌شود.");
+    }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      throw new Error("این مرورگر از اعلان Push پشتیبانی نمی‌کند.");
     }
     if (PUSH_CONFIG.supabaseUrl === "SUPABASE_PROJECT_URL" ||
         PUSH_CONFIG.supabaseAnonKey === "SUPABASE_ANON_KEY") {
-      throw new Error("ابتدا تنظیمات Supabase در push-client.js باید تکمیل شود.");
+      throw new Error("اتصال Supabase هنوز تنظیم نشده است؛ فعال‌سازی فعلاً کامل نیست.");
     }
     if (Notification.permission === "denied") {
-      throw new Error("مجوز اعلان قبلاً رد شده؛ آن را از تنظیمات سایت فعال کن.");
+      throw new Error("مجوز اعلان قبلاً رد شده است؛ از تنظیمات گوشی، اعلان این سایت را مجاز کن.");
     }
+
     button.disabled = true;
-    const permission = await Notification.requestPermission();
-    if (permission !== "granted") throw new Error("مجوز اعلان داده نشد.");
+    setPushStatus("در حال دریافت اجازه اعلان از گوشی...");
+
+    const permission = Notification.permission === "granted"
+      ? "granted"
+      : await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("اجازه اعلان داده نشد.");
+    }
+
     const registration = await navigator.serviceWorker.ready;
     let subscription = await registration.pushManager.getSubscription();
+
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(PUSH_CONFIG.vapidPublicKey)
       });
     }
-    const response = await fetch(PUSH_CONFIG.supabaseUrl.replace(/\/$/, "") +
-      "/rest/v1/push_subscriptions?on_conflict=endpoint", {
+
+    const endpoint = PUSH_CONFIG.supabaseUrl.replace(/\/$/, "") +
+      "/rest/v1/push_subscriptions?on_conflict=endpoint";
+
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "apikey": PUSH_CONFIG.supabaseAnonKey,
         "Authorization": "Bearer " + PUSH_CONFIG.supabaseAnonKey,
-        "Prefer": "resolution=merge-duplicates,return=minimal"
+        "Prefer": "resolution=ignore-duplicates,return=minimal"
       },
-      body: JSON.stringify({ endpoint: subscription.endpoint, subscription: subscription.toJSON(), updated_at: new Date().toISOString() })
+      body: JSON.stringify({
+        endpoint: subscription.endpoint,
+        subscription: subscription.toJSON(),
+        updated_at: new Date().toISOString()
+      })
     });
-    if (!response.ok) throw new Error("ذخیره اشتراک ناموفق بود: HTTP " + response.status);
-    status.textContent = "اعلان گوشی فعال شد.";
-    status.style.color = "#187a36";
-    button.textContent = "اعلان‌ها فعال است";
+
+    if (!response.ok) {
+      throw new Error("ذخیره اشتراک اعلان ناموفق بود (HTTP " + response.status + ").");
+    }
+
+    button.textContent = "اعلان گوشی فعال است";
+    setPushStatus("این دستگاه برای دریافت اعلان‌های جدید ثبت شد.", "#187a36");
   } catch (error) {
-    status.textContent = error.message || "فعال‌سازی اعلان ناموفق بود.";
-    status.style.color = "#b3261e";
+    setPushStatus(error.message || "فعال‌سازی اعلان ناموفق بود.", "#b3261e");
     button.disabled = false;
   }
 }
+
+async function showExistingPushState() {
+  const button = document.getElementById("enablePushButton");
+  if (!button || !("Notification" in window) || !("serviceWorker" in navigator)) return;
+
+  if (Notification.permission === "denied") {
+    setPushStatus("اعلان این سایت در تنظیمات مرورگر مسدود شده است.", "#b3261e");
+    return;
+  }
+  if (Notification.permission !== "granted") return;
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (subscription) {
+      button.textContent = "اعلان گوشی فعال است";
+      setPushStatus("این دستگاه برای دریافت اعلان ثبت شده است.", "#187a36");
+    }
+  } catch (_) {
+    // The user can still retry with the activation button.
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   const button = document.getElementById("enablePushButton");
   if (button) button.addEventListener("click", registerPushSubscription);
+  showExistingPushState();
 });
