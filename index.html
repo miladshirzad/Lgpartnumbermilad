@@ -40,6 +40,12 @@ header h1 {
     color: #49443a;
 }
 
+#todayDate {
+    margin-top: 7px;
+    color: #817765;
+    font-size: 12px;
+}
+
 /* تاریخ و خروج */
 .top-tools {
     direction: ltr;
@@ -433,6 +439,8 @@ footer {
 
         <h1>LG Parts | فهرست قطعات</h1>
 
+        <div id="todayDate" aria-label="تاریخ امروز به هجری شمسی"></div>
+
         <div id="updateTime">
             در انتظار دریافت اطلاعات...
         </div>
@@ -547,6 +555,21 @@ let lastRefreshTime = null;
 /* =========================================
    ابزارهای عمومی
 ========================================= */
+
+/* نمایش تاریخ امروز به تقویم هجری شمسی */
+function updateTodayDate() {
+    const today = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    }).format(new Date());
+
+    document.getElementById("todayDate").textContent = "امروز: " + today;
+}
+
+updateTodayDate();
+setInterval(updateTodayDate, 60000);
 
 /* تبدیل تاریخ به تقویم فارسی */
 function getPersianDate(date) {
