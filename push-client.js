@@ -2,7 +2,7 @@
    Supabase URL and anon key are public client settings.
    The VAPID private key must remain only in GitHub Actions secrets. */
 const PUSH_CONFIG = {
-  supabaseUrl: "https://ehiuuezmiodhoweasjfn.supabase.co",
+  supabaseUrl: "https://ehiuuezmjodhoweasjfn.supabase.co",
   supabaseAnonKey: "sb_publishable_rGDlhFO3LgHIJNPx9hm-DA_NiECuNWz",
   vapidPublicKey: "BDORoJg3Vqb02EOUb0-LYUwlCtxG_V_uXA_7pEyzN7-7XYCjRjXLT5ZAyNxGUeid5s44ijC8XycTGRzg08HmSRk"
 };
