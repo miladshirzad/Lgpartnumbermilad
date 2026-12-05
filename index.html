@@ -649,7 +649,7 @@ function formatToman(value) {
 
 function formatMarketTime(value) {
     if (!value) return "";
-    const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value) ? value : value + "Z";
+    const normalized = (value.endsWith("Z") || /[+-][0-9]{2}:?[0-9]{2}$/i.test(value)) ? value : value + "Z";
     const date = new Date(normalized);
     if (Number.isNaN(date.getTime())) return "";
     return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
