@@ -28,6 +28,50 @@ subscriptions = db_get("push_subscriptions", {"select":"endpoint,subscription"})
 sent = 0
 failed = 0
 
+# Every manual workflow run sends one fresh test push to each registered phone.
+# PUSH_TEST_ID is the unique GitHub Actions run ID, so each manual run is distinct.
+test_id = os.environ.get("PUSH_TEST_ID", "").strip()
+if test_id:
+    test_title = "پیام از شرکت"
+    test_message = "اعلان آزمایشی؛ اجرای دستی Worker انجام شد."
+    test_hash = hashlib.sha256(f"manual-worker-test:{test_id}".encode()).hexdigest()
+    for row in subscriptions:
+        endpoint = row["endpoint"]
+        endpoint_hash = hashlib.sha256(endpoint.encode()).hexdigest()
+        existing = db_get("push_deliveries", {
+            "select":"id",
+            "notification_hash":f"eq.{test_hash}",
+            "endpoint_hash":f"eq.{endpoint_hash}",
+            "limit":"1"
+        })
+        if existing:
+            continue
+        payload = json.dumps({
+            "title":test_title,
+            "body":test_message,
+            "image":"",
+            "url":"https://miladshirzad.github.io/Lgpartnumbermilad/"
+        }, ensure_ascii=False)
+        try:
+            webpush(
+                subscription_info=row["subscription"],
+                data=payload,
+                vapid_private_key=VAPID_PRIVATE,
+                vapid_claims={"sub":VAPID_EMAIL}
+            )
+            db_post("push_deliveries", {
+                "notification_hash":test_hash,
+                "endpoint_hash":endpoint_hash
+            })
+            sent += 1
+        except WebPushException as exc:
+            failed += 1
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            print(f"Test push failed ({status}); endpoint retained.")
+        except Exception as exc:
+            failed += 1
+            print(f"Test push error: {type(exc).__name__}: {exc}")
+
 for item in notifications:
     if str(item.get("Push", "")).strip() != "1":
         continue
