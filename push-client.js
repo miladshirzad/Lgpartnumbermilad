@@ -14,7 +14,7 @@ function urlBase64ToUint8Array(value) {
 }
 
 async function getSubscriptionForCurrentVapid(registration) {
-  let subscription = await getSubscriptionForCurrentVapid(registration);
+  let subscription = await registration.pushManager.getSubscription();
   if (!subscription) return null;
 
   const currentKey = subscription.options && subscription.options.applicationServerKey;
@@ -88,7 +88,7 @@ async function registerPushSubscription() {
     if (permission !== "granted") throw new Error("اجازه اعلان داده نشد.");
 
     const registration = await navigator.serviceWorker.ready;
-    let subscription = await registration.pushManager.getSubscription();
+    let subscription = await getSubscriptionForCurrentVapid(registration);
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
