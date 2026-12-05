@@ -265,7 +265,7 @@ jobs:
       # ارسال Web Push؛ در صورت نبود تنظیمات، این مرحله بدون خطا رد می‌شود
       - name: Send Web Push notifications
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: https://ehiuuezmjodhoweasjfn.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_CLAIMS_EMAIL: ${{ secrets.VAPID_CLAIMS_EMAIL }}
