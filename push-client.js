@@ -35,30 +35,35 @@ async function getSubscriptionForCurrentVapid(registration) {
 let lgPartsAudioContext = null;
 let lgPartsAudioUnlocked = false;
 
-function playLgPartsChime() {
+function playLgPartsChime(unlockFromUserGesture = false) {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return false;
-    if (!lgPartsAudioContext) lgPartsAudioContext = new AudioContextClass();
+    if (!lgPartsAudioContext) {
+      if (!unlockFromUserGesture) return false;
+      lgPartsAudioContext = new AudioContextClass();
+    }
+    if (!lgPartsAudioUnlocked && !unlockFromUserGesture) return false;
     if (lgPartsAudioContext.state === "suspended") lgPartsAudioContext.resume();
 
     const ctx = lgPartsAudioContext;
     const now = ctx.currentTime;
-    [880, 1174].forEach((frequency, index) => {
+    // صدای شماره ۳: سه نت کوتاه و دوستانه
+    [659.25, 783.99, 987.77].forEach((frequency, index) => {
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = now + index * 0.13;
+      const start = now + index * 0.14;
       oscillator.type = "sine";
       oscillator.frequency.setValueAtTime(frequency, start);
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      gain.gain.exponentialRampToValueAtTime(0.11, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.30);
       oscillator.connect(gain);
       gain.connect(ctx.destination);
       oscillator.start(start);
-      oscillator.stop(start + 0.34);
+      oscillator.stop(start + 0.32);
     });
-    lgPartsAudioUnlocked = true;
+    if (unlockFromUserGesture) lgPartsAudioUnlocked = true;
     return true;
   } catch (error) {
     console.warn("پخش صدای اعلان ممکن نشد:", error);
@@ -114,7 +119,7 @@ async function registerPushSubscription() {
 
   try {
     // همان کلیک کاربر، صدای سایت را آزاد می‌کند و صدای آزمایشی می‌زند.
-    playLgPartsChime();
+    playLgPartsChime(true);
     if (lgPartsAudioContext && lgPartsAudioContext.state === "suspended") {
       await lgPartsAudioContext.resume();
     }
@@ -146,8 +151,8 @@ async function registerPushSubscription() {
     }
 
     await saveSubscription(subscription);
-    button.style.display = "none";
-    setPushStatus("اشتراک اعلان با موفقیت در سرور ذخیره شد.", "#187a36");
+    button.disabled = false;
+    setPushStatus("اعلان گوشی فعال است؛ صدای سایت هم با همین دکمه آزمایش می‌شود.", "#187a36");
   } catch (error) {
     setPushStatus(error.message || "فعال‌سازی اعلان ناموفق بود.", "#b3261e");
     button.disabled = false;
@@ -170,8 +175,9 @@ async function showExistingPushState() {
 
     setPushStatus("اشتراک گوشی پیدا شد؛ در حال تأیید ذخیره آن در سرور...");
     await saveSubscription(subscription);
-    button.style.display = "none";
-    setPushStatus("اشتراک اعلان در سرور تأیید و ذخیره شد.", "#187a36");
+    button.style.display = "";
+    button.disabled = false;
+    setPushStatus("اشتراک اعلان در سرور تأیید شد؛ برای فعال‌کردن صدای سایت همین دکمه را بزن.", "#187a36");
   } catch (error) {
     button.style.display = "";
     button.disabled = false;
