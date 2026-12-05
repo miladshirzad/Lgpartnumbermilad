@@ -77,6 +77,24 @@ header h1 {
     color: #9a5700;
 }
 
+/* جست‌وجو بر اساس نام قطعه */
+.part-search {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 12px;
+    padding: 11px 12px;
+    border: 1px solid #e5dfd3;
+    border-radius: 9px;
+    background: #fffdf8;
+    color: #38342e;
+    font: inherit;
+    text-align: right;
+}
+.part-search:focus {
+    outline: 2px solid #c9b991;
+    outline-offset: 1px;
+}
+
 /* محتوای سایت */
 .container {
     width: 100%;
@@ -427,6 +445,16 @@ footer {
     </header>
 
     <main class="container" id="dataArea">
+
+        <!-- جست‌وجو فقط بر اساس نام قطعه -->
+        <input
+            type="search"
+            id="partNameSearch"
+            class="part-search"
+            placeholder="جست‌وجو بر اساس نام پارت..."
+            aria-label="جست‌وجو بر اساس نام پارت"
+            autocomplete="off"
+        >
 
         <!-- جدول قطعات -->
         <div class="table-wrapper">
@@ -792,6 +820,9 @@ async function loadParts() {
         priceCell.title = price;
 
         /* ترتیب ستون‌ها */
+        tr.dataset.partName = String(name).toLocaleLowerCase("fa")
+            .replace(/[يى]/g, "ی")
+            .replace(/ك/g, "ک");
         tr.appendChild(numberCell);
         tr.appendChild(nameCell);
         tr.appendChild(copyCell);
@@ -803,6 +834,17 @@ async function loadParts() {
 
 }
 
+
+/* جست‌وجوی زنده فقط در ستون نام قطعه */
+document.getElementById("partNameSearch").addEventListener("input", event => {
+    const query = String(event.target.value || "").trim().toLocaleLowerCase("fa")
+        .replace(/[يى]/g, "ی")
+        .replace(/ك/g, "ک");
+    const rows = document.querySelectorAll("#partsTable tr[data-part-name]");
+    rows.forEach(row => {
+        row.style.display = row.dataset.partName.includes(query) ? "" : "none";
+    });
+});
 
 /* =========================================
    نمایش خبرنامه
