@@ -888,6 +888,8 @@ function showNextNotification() {
     }
 
     overlay.style.display = "flex";
+    // پخش صدای اختصاصی سایت هنگام نمایش اعلان؛ فقط پس از فعال‌سازی با کلیک کاربر.
+    if (window.playLgNotificationSound) window.playLgNotificationSound();
 }
 
 async function loadNotifications() {
