@@ -346,6 +346,31 @@ footer {
     color: #555;
     white-space: pre-wrap;
 }
+.push-controls {
+    margin-top: 12px;
+    text-align: center;
+}
+.push-enable-button {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 16px;
+    background: #514638;
+    color: #fff;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+.push-enable-button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.push-status {
+    margin-top: 7px;
+    color: #777;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
 .notification-close {
     display: block;
     width: 100%;
@@ -376,6 +401,11 @@ footer {
 
         <div id="updateTime">
             در انتظار دریافت اطلاعات...
+        </div>
+
+        <div class="push-controls">
+            <button type="button" id="enablePushButton" class="push-enable-button">فعال‌سازی اعلان گوشی</button>
+            <div id="pushStatus" class="push-status" role="status" aria-live="polite">برای دریافت اعلان حتی هنگام بسته‌بودن برنامه، اعلان گوشی را فعال کنید.</div>
         </div>
 
     </header>
@@ -1084,6 +1114,7 @@ if ("serviceWorker" in navigator) {
 }
 
 </script>
+<script src="push-client.js"></script>
 
 </body>
 </html>
