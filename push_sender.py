@@ -5,11 +5,15 @@ SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 VAPID_PRIVATE = os.environ["VAPID_PRIVATE_KEY"]
 VAPID_EMAIL = os.environ.get("VAPID_CLAIMS_EMAIL", "mailto:admin@example.com")
-HEADERS = {"apikey": SERVICE_KEY, "Authorization": f"Bearer {SERVICE_KEY}", "Content-Type": "application/json"}
+HEADERS = {"apikey": SERVICE_KEY, "Content-Type": "application/json"}
+# Supabase sb_secret_* keys are API keys, not JWTs; do not send them as Bearer tokens.
+if not SERVICE_KEY.startswith("sb_secret_"):
+    HEADERS["Authorization"] = f"Bearer {SERVICE_KEY}"
 
 def db_get(table, params):
     r = requests.get(f"{SUPABASE_URL}/rest/v1/{table}", headers=HEADERS, params=params, timeout=30)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"Supabase GET {table} failed ({r.status_code}): {r.text[:1000]}")
     return r.json()
 
 def db_post(table, payload):
