@@ -4,7 +4,7 @@ from pywebpush import webpush, WebPushException
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 VAPID_PRIVATE = os.environ["VAPID_PRIVATE_KEY"]
-VAPID_EMAIL = os.environ.get("VAPID_CLAIMS_EMAIL", "mailto:admin@example.com")
+VAPID_EMAIL = os.environ.get("VAPID_CLAIMS_EMAIL") or "mailto:122708472+miladshirzad@users.noreply.github.com"
 HEADERS = {"apikey": SERVICE_KEY, "Content-Type": "application/json"}
 # Supabase sb_secret_* keys are API keys, not JWTs; do not send them as Bearer tokens.
 if not SERVICE_KEY.startswith("sb_secret_"):
