@@ -20,14 +20,38 @@ function setPushStatus(message, color) {
   status.style.color = color || "#777";
 }
 
+async function saveSubscription(subscription) {
+  const endpoint = PUSH_CONFIG.supabaseUrl.replace(/\/$/, "") +
+    "/rest/v1/push_subscriptions?on_conflict=endpoint";
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": PUSH_CONFIG.supabaseAnonKey,
+      "Prefer": "resolution=ignore-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      endpoint: subscription.endpoint,
+      subscription: subscription.toJSON(),
+      updated_at: new Date().toISOString()
+    })
+  });
+
+  if (!response.ok) {
+    let detail = "";
+    try { detail = await response.text(); } catch (_) {}
+    throw new Error("ذخیره اشتراک در سرور ناموفق بود (HTTP " +
+      response.status + ")" + (detail ? ": " + detail.slice(0, 180) : ""));
+  }
+}
+
 async function registerPushSubscription() {
   const button = document.getElementById("enablePushButton");
   if (!button) return;
 
   try {
-    if (!window.isSecureContext) {
-      throw new Error("اعلان گوشی فقط روی اتصال امن HTTPS فعال می‌شود.");
-    }
+    if (!window.isSecureContext) throw new Error("اعلان گوشی فقط روی اتصال امن HTTPS فعال می‌شود.");
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       throw new Error("این مرورگر از اعلان Push پشتیبانی نمی‌کند.");
     }
@@ -40,19 +64,13 @@ async function registerPushSubscription() {
     }
 
     button.disabled = true;
-    setPushStatus("در حال دریافت اجازه اعلان از گوشی...");
-
+    setPushStatus("در حال بررسی و ثبت اشتراک اعلان...");
     const permission = Notification.permission === "granted"
-      ? "granted"
-      : await Notification.requestPermission();
-
-    if (permission !== "granted") {
-      throw new Error("اجازه اعلان داده نشد.");
-    }
+      ? "granted" : await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("اجازه اعلان داده نشد.");
 
     const registration = await navigator.serviceWorker.ready;
     let subscription = await registration.pushManager.getSubscription();
-
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -60,29 +78,9 @@ async function registerPushSubscription() {
       });
     }
 
-    const endpoint = PUSH_CONFIG.supabaseUrl.replace(/\/$/, "") +
-      "/rest/v1/push_subscriptions?on_conflict=endpoint";
-
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": PUSH_CONFIG.supabaseAnonKey,
-        "Prefer": "resolution=ignore-duplicates,return=minimal"
-      },
-      body: JSON.stringify({
-        endpoint: subscription.endpoint,
-        subscription: subscription.toJSON(),
-        updated_at: new Date().toISOString()
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error("ذخیره اشتراک اعلان ناموفق بود (HTTP " + response.status + ").");
-    }
-
+    await saveSubscription(subscription);
     button.style.display = "none";
-    setPushStatus("اعلان گوشی در این دستگاه فعال شد.", "#187a36");
+    setPushStatus("اشتراک اعلان با موفقیت در سرور ذخیره شد.", "#187a36");
   } catch (error) {
     setPushStatus(error.message || "فعال‌سازی اعلان ناموفق بود.", "#b3261e");
     button.disabled = false;
@@ -92,7 +90,6 @@ async function registerPushSubscription() {
 async function showExistingPushState() {
   const button = document.getElementById("enablePushButton");
   if (!button || !("Notification" in window) || !("serviceWorker" in navigator)) return;
-
   if (Notification.permission === "denied") {
     setPushStatus("اعلان این سایت در تنظیمات مرورگر مسدود شده است.", "#b3261e");
     return;
@@ -102,12 +99,17 @@ async function showExistingPushState() {
   try {
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription();
-    if (subscription) {
-      button.style.display = "none";
-      setPushStatus("اعلان گوشی در این دستگاه فعال است.", "#187a36");
-    }
-  } catch (_) {
-    // The user can still retry with the activation button.
+    if (!subscription) return;
+
+    setPushStatus("اشتراک گوشی پیدا شد؛ در حال تأیید ذخیره آن در سرور...");
+    await saveSubscription(subscription);
+    button.style.display = "none";
+    setPushStatus("اشتراک اعلان در سرور تأیید و ذخیره شد.", "#187a36");
+  } catch (error) {
+    button.style.display = "";
+    button.disabled = false;
+    setPushStatus("اشتراک گوشی وجود دارد، اما ذخیره آن در سرور تأیید نشد. " +
+      (error.message || ""), "#b3261e");
   }
 }
 
