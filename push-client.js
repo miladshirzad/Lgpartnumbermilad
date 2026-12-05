@@ -152,7 +152,7 @@ async function registerPushSubscription() {
 
     await saveSubscription(subscription);
     button.disabled = false;
-    setPushStatus("اعلان گوشی فعال است؛ صدای سایت هم با همین دکمه آزمایش می‌شود.", "#187a36");
+    setPushStatus("اعلان گوشی فعال است.", "#187a36");
   } catch (error) {
     setPushStatus(error.message || "فعال‌سازی اعلان ناموفق بود.", "#b3261e");
     button.disabled = false;
@@ -177,7 +177,7 @@ async function showExistingPushState() {
     await saveSubscription(subscription);
     button.style.display = "";
     button.disabled = false;
-    setPushStatus("اشتراک اعلان در سرور تأیید شد؛ برای فعال‌کردن صدای سایت همین دکمه را بزن.", "#187a36");
+    setPushStatus("اعلان گوشی فعال است.", "#187a36");
   } catch (error) {
     button.style.display = "";
     button.disabled = false;
