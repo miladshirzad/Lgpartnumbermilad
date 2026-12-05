@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'lg-parts-v1';
+const CACHE_NAME = 'lg-parts-v2';
 
 const FILES_TO_CACHE = [
   './',
