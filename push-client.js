@@ -31,6 +31,43 @@ async function getSubscriptionForCurrentVapid(registration) {
   return subscription;
 }
 
+/* صدای کوتاه اعلان سایت؛ با کلیک کاربر فعال می‌شود. */
+let lgPartsAudioContext = null;
+let lgPartsAudioUnlocked = false;
+
+function playLgPartsChime() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+    if (!lgPartsAudioContext) lgPartsAudioContext = new AudioContextClass();
+    if (lgPartsAudioContext.state === "suspended") lgPartsAudioContext.resume();
+
+    const ctx = lgPartsAudioContext;
+    const now = ctx.currentTime;
+    [880, 1174].forEach((frequency, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = now + index * 0.13;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.34);
+    });
+    lgPartsAudioUnlocked = true;
+    return true;
+  } catch (error) {
+    console.warn("پخش صدای اعلان ممکن نشد:", error);
+    return false;
+  }
+}
+
+window.playLgNotificationSound = playLgPartsChime;
+
 function setPushStatus(message, color) {
   const status = document.getElementById("pushStatus");
   if (!status) return;
@@ -76,6 +113,11 @@ async function registerPushSubscription() {
   if (!button) return;
 
   try {
+    // همان کلیک کاربر، صدای سایت را آزاد می‌کند و صدای آزمایشی می‌زند.
+    playLgPartsChime();
+    if (lgPartsAudioContext && lgPartsAudioContext.state === "suspended") {
+      await lgPartsAudioContext.resume();
+    }
     if (!window.isSecureContext) throw new Error("اعلان گوشی فقط روی اتصال امن HTTPS فعال می‌شود.");
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       throw new Error("این مرورگر از اعلان Push پشتیبانی نمی‌کند.");
