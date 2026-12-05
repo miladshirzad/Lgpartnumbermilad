@@ -82,8 +82,8 @@ async function registerPushSubscription() {
       throw new Error("ذخیره اشتراک اعلان ناموفق بود (HTTP " + response.status + ").");
     }
 
-    button.textContent = "اعلان گوشی فعال است";
-    setPushStatus("این دستگاه برای دریافت اعلان‌های جدید ثبت شد.", "#187a36");
+    button.style.display = "none";
+    setPushStatus("اعلان گوشی در این دستگاه فعال شد.", "#187a36");
   } catch (error) {
     setPushStatus(error.message || "فعال‌سازی اعلان ناموفق بود.", "#b3261e");
     button.disabled = false;
@@ -104,8 +104,8 @@ async function showExistingPushState() {
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.getSubscription();
     if (subscription) {
-      button.textContent = "اعلان گوشی فعال است";
-      setPushStatus("این دستگاه برای دریافت اعلان ثبت شده است.", "#187a36");
+      button.style.display = "none";
+      setPushStatus("اعلان گوشی در این دستگاه فعال است.", "#187a36");
     }
   } catch (_) {
     // The user can still retry with the activation button.
