@@ -262,15 +262,19 @@ jobs:
 
           echo "DATA DOWNLOAD STEP END: $(date -u)"
 
-      # ارسال Web Push برای اعلان‌های فعال؛ اشتراک‌ها و ارسال‌های قبلی در Supabase نگهداری می‌شوند
+      # ارسال Web Push؛ در صورت نبود تنظیمات، این مرحله بدون خطا رد می‌شود
       - name: Send Web Push notifications
-        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' && secrets.VAPID_PRIVATE_KEY != '' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_CLAIMS_EMAIL: ${{ secrets.VAPID_CLAIMS_EMAIL }}
         run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$VAPID_PRIVATE_KEY" ]; then
+            echo "Web Push skipped: required secrets are not configured."
+            exit 0
+          fi
+
           pip install pywebpush requests
           python push_sender.py
 
