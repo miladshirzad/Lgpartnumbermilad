@@ -347,18 +347,29 @@ footer {
     white-space: pre-wrap;
 }
 .push-controls {
-    margin-top: 12px;
-    text-align: center;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: right;
 }
 .push-enable-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     border: 0;
-    border-radius: 8px;
-    padding: 9px 16px;
-    background: #514638;
-    color: #fff;
+    border-radius: 7px;
+    padding: 5px 9px;
+    background: #eee7d9;
+    color: #514638;
     font-family: Tahoma, Arial, sans-serif;
-    font-size: 12px;
+    font-size: 10px;
     cursor: pointer;
+}
+.push-enable-icon {
+    font-size: 12px;
+    line-height: 1;
 }
 .push-enable-button:disabled {
     opacity: .65;
@@ -404,8 +415,8 @@ footer {
         </div>
 
         <div class="push-controls">
-            <button type="button" id="enablePushButton" class="push-enable-button">فعال‌سازی اعلان گوشی</button>
-            <div id="pushStatus" class="push-status" role="status" aria-live="polite">برای دریافت اعلان حتی هنگام بسته‌بودن برنامه، اعلان گوشی را فعال کنید.</div>
+            <button type="button" id="enablePushButton" class="push-enable-button" aria-label="فعال‌سازی اعلان و آزمایش صدای سایت" title="فعال‌سازی اعلان و آزمایش صدای سایت"><span class="push-enable-icon" aria-hidden="true">🔔</span><span>اعلان گوشی</span></button>
+            <div id="pushStatus" class="push-status" role="status" aria-live="polite">برای فعال‌سازی اعلان و آزمایش صدای سایت، این دکمه را بزنید.</div>
         </div>
 
     </header>
