@@ -68,7 +68,6 @@ async function registerPushSubscription() {
       headers: {
         "Content-Type": "application/json",
         "apikey": PUSH_CONFIG.supabaseAnonKey,
-        "Authorization": "Bearer " + PUSH_CONFIG.supabaseAnonKey,
         "Prefer": "resolution=ignore-duplicates,return=minimal"
       },
       body: JSON.stringify({
