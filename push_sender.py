@@ -31,8 +31,11 @@ failed = 0
 for item in notifications:
     if str(item.get("Push", "")).strip() != "1":
         continue
-    title = str(item.get("Titel") or "LG Parts")
-    message = str(item.get("Message") or "")
+    source_title = str(item.get("Titel") or "").strip()
+    title = "پیام از شرکت"
+    message = str(item.get("Message") or "").strip()
+    if source_title:
+        message = f"{source_title} — {message}" if message else source_title
     image = str(item.get("Image") or "")
     stamp = str(item.get("Time") or "")
     if not (title or message):
