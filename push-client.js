@@ -81,33 +81,21 @@ function setPushStatus(message, color) {
 }
 
 async function saveSubscription(subscription) {
-  // Use a plain INSERT. PostgREST upsert (ON CONFLICT DO NOTHING)
-  // requires SELECT visibility under RLS, which anonymous clients must not have
-  // for this table because it contains private push endpoints and keys.
   const endpoint = PUSH_CONFIG.supabaseUrl.replace(/\/$/, "") +
-    "/rest/v1/push_subscriptions";
+    "/functions/v1/register-push";
 
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "apikey": PUSH_CONFIG.supabaseAnonKey,
-      "Prefer": "return=minimal"
+      "apikey": PUSH_CONFIG.supabaseAnonKey
     },
-    body: JSON.stringify({
-      endpoint: subscription.endpoint,
-      subscription: subscription.toJSON(),
-      updated_at: new Date().toISOString()
-    })
+    body: JSON.stringify({ subscription: subscription.toJSON() })
   });
 
   if (!response.ok) {
     let detail = "";
     try { detail = await response.text(); } catch (_) {}
-    // An existing endpoint is already registered; treat unique conflict as success.
-    let payload = null;
-    try { payload = JSON.parse(detail); } catch (_) {}
-    if (response.status === 409 && payload && payload.code === "23505") return;
     throw new Error("ذخیره اشتراک در سرور ناموفق بود (HTTP " +
       response.status + ")" + (detail ? ": " + detail.slice(0, 180) : ""));
   }
