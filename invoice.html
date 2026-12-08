@@ -21,6 +21,8 @@ button{border:0;border-radius:9px;padding:11px 12px;background:#287c69;color:whi
 button:disabled{opacity:.45;cursor:not-allowed}
 button.remove{background:#743c4a;padding:7px 9px}
 button.clear{background:#743c4a;padding:9px 11px}
+.back-to-site{display:flex;justify-content:flex-start;margin:0 0 10px}
+.back-link{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #53627a;border-radius:9px;background:#26354b;color:#e5edf8;text-decoration:none;font-size:11px}
 button.cancel{background:#344158}
 .confirm-overlay{display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:18px}
 .confirm-overlay.open{display:flex}
@@ -87,6 +89,7 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 </head>
 <body>
 <main>
+<div class="back-to-site"><a class="back-link" href="/Lgpartnumbermilad/">بازگشت به سایت LG پارت</a></div>
 <div class="topline"><h1>فاکتور قطعات LG</h1><button id="clearInvoice" class="clear" type="button">پاک کردن کل فاکتور</button></div>
 <p>فهرست قطعات و قیمت پایه به‌صورت آنلاین از اطلاعات پارت بارگذاری می‌شود.</p>
 
@@ -135,7 +138,7 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 
 <section class="summary">
   <div class="total grand"><b>سود شما</b><strong id="grand">۰ تومان</strong></div>
-  <div class="save-actions"><button id="saveCalculation" class="save" type="button">ذخیره این محاسبه</button></div>
+  <div class="save-actions"><button id="saveCalculation" class="save" type="button" disabled>ذخیره این محاسبه</button></div>
 </section>
 
 <section class="history">
@@ -251,16 +254,18 @@ async function initializeHistory(){
    const old=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
    if(Array.isArray(old)&&old.length){calculationHistory=old;await writeAllToDB()}
   }
-  try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(_){ }
+  let persistent=false;
+  try{if(navigator.storage?.persist)persistent=await navigator.storage.persist();if(!persistent&&navigator.storage?.persisted)persistent=await navigator.storage.persisted()}catch(_){ }
   $('stock').textContent=location.protocol==='file:'
    ? 'حافظه مرورگر فعال است؛ اما چون فایل مستقیم از دانلودها باز شده، پایداری ذخیره در بعضی گوشی‌ها تضمین‌شده نیست.'
-   : 'سوابق در حافظه محلی همین مرورگر ذخیره می‌شوند.';
+   : (persistent?'حافظه پایدار سایت فعال است؛ سوابق در همین گوشی و همین مرورگر نگهداری می‌شوند.':'ذخیره‌سازی محلی سایت فعال است؛ برای حفظ سوابق، داده‌های مرورگر را پاک نکنید.');
  }catch(error){
   console.warn('Phone storage unavailable; using browser storage fallback:',error);
   try{const old=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');calculationHistory=Array.isArray(old)?old:[]}
   catch(_){calculationHistory=[]}
   $('stock').textContent='خطا در بازکردن حافظه دائمی: '+(error?.message||'نامشخص')+'؛ ذخیره سوابق ممکن است انجام نشود.';
  }
+ $('saveCalculation').disabled=false;
  renderHistory();
 }
 async function persistHistory(){
