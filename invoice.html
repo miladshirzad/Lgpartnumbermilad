@@ -566,6 +566,14 @@ $('showAllParts').addEventListener('click',()=>{
  allPartsDialog.classList.add('open');
 });
 $('closeAllParts').addEventListener('click',()=>allPartsDialog.classList.remove('open'));
+const backLink=document.querySelector('.back-link');
+backLink.addEventListener('click',event=>{
+ if(invoice.length||editingHistoryIndex!==null){
+  event.preventDefault();
+  $('stock').textContent='هنوز محاسبه یا ویرایش ذخیره‌نشده داری؛ اول «ذخیره این محاسبه» را بزن و بعد به سایت برگرد.';
+  $('saveCalculation').focus();
+ }
+});
 allPartsDialog.addEventListener('click',e=>{if(e.target===allPartsDialog)allPartsDialog.classList.remove('open')});
 
 const clearDialog=$('clearHistoryDialog');
