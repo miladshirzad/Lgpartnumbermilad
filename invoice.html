@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاکتور قطعات LG</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#101522;color:#f4f6fb;font-family:Tahoma,Arial,sans-serif}
+main{width:100%;max-width:680px;margin:12px auto;background:#1b2435;border:1px solid #344158;border-radius:15px;padding:15px}
+h1{font-size:19px;margin:0 0 7px}
+p,.hint{color:#aebbd0;font-size:11px;line-height:1.7;margin:0 0 13px}
+label{display:block;font-size:12px;margin:10px 0 6px}
+input,select{width:100%;min-width:0;padding:10px;border:1px solid #53627a;border-radius:9px;background:#101827;color:white;font:inherit;font-size:13px}
+#part optgroup{background:#182337;color:#aebbd0;font-weight:bold}
+#part option.service-option{font-weight:bold}
+#part option.service-collected{background:#3b2d16;color:#ffd27a}
+#part option.service-own{background:#173b35;color:#8be0c3}
+#part option.service-company{background:#30264a;color:#d4b5ff}
+button{border:0;border-radius:9px;padding:11px 12px;background:#287c69;color:white;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.remove{background:#743c4a;padding:7px 9px}
+button.clear{background:#743c4a;padding:9px 11px}
+button.cancel{background:#344158}
+.confirm-overlay{display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:18px}
+.confirm-overlay.open{display:flex}
+.confirm-box{width:100%;max-width:360px;background:#202b3e;border:1px solid #53627a;border-radius:14px;padding:18px;box-shadow:0 12px 40px #0008}
+.confirm-box h2{font-size:15px;margin:0 0 10px}
+.confirm-box p{font-size:12px;line-height:1.9;color:#d1d8e4;margin:0 0 16px}
+.confirm-actions{display:flex;gap:9px}.confirm-actions button{flex:1}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px}
+.topline label{margin:0;white-space:nowrap}
+.rate-select{width:auto;min-width:118px;padding:8px 28px 8px 9px;font-weight:bold;border-color:#438a7d;background:#142e36}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.ratebox{padding:9px 11px;margin:10px 0 14px;background:#142e36;border:1px solid #28616a;border-radius:11px}
+.ratebox label{margin:0 0 6px;color:#a8cbd0}
+.ratebox select{font-weight:bold;border-color:#438a7d}
+.entry{display:none;margin-top:12px;padding:12px;background:#202e42;border:1px solid #53627a;border-radius:11px}
+.entry.open{display:block}
+.entry h2{font-size:14px;margin:0 0 5px}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.entry-actions{display:flex;gap:8px;margin-top:12px}
+.entry-actions button{flex:1}
+.error{color:#ff9eaa;font-size:11px;min-height:17px;margin-top:7px}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:13px;font-size:11px}
+th,td{padding:8px 4px;border-bottom:1px solid #344158;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+th{color:#aebbd0;font-weight:normal;font-size:10px}
+th:first-child,td:first-child{text-align:right;width:43%}
+th:nth-child(2){width:17%}th:nth-child(3){width:24%}th:last-child{width:16%}
+.empty{text-align:center;color:#8d9bb0;padding:18px 5px}
+.summary{margin-top:14px;padding:13px;border-radius:11px;background:#142e36;border:1px solid #28616a}
+.summary h2{font-size:14px;margin:0 0 8px}
+.total{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:12px}
+.total strong{color:#6ee7c2}
+.grand{border-top:0;margin-top:0;padding-top:6px;font-size:14px}
+td .code{color:#9eabc0}
+.save-actions{margin-top:10px}
+button.save{width:100%;background:#286b9a}
+.history{margin-top:16px;padding:13px;background:#202b3e;border:1px solid #344158;border-radius:11px}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.history-tools{display:flex;gap:7px;flex-wrap:wrap}
+button.parts-list{background:#365d91;padding:8px 10px}
+.parts-list-box{width:100%;max-width:460px;max-height:82vh;overflow:auto;background:#202b3e;border:1px solid #53627a;border-radius:14px;padding:15px;box-shadow:0 12px 40px #0008}
+.parts-list-box h2{font-size:15px;margin:0 0 8px}
+.parts-list-summary{font-size:11px;color:#aebbd0;line-height:1.8;margin-bottom:8px}
+.parts-list-box table{margin-top:8px}
+.parts-list-box th:first-child,.parts-list-box td:first-child{width:60%;text-align:right}
+.parts-list-box th:last-child,.parts-list-box td:last-child{width:40%}
+.parts-list-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.history h2{font-size:14px;margin:0}
+.history table{margin-top:8px}
+.history th:first-child,.history td:first-child{width:48%}
+.history th:nth-child(2),.history td:nth-child(2){width:25%}
+.history th:last-child,.history td:last-child{width:27%}
+button.edit-history{background:#356b58;padding:6px 7px;font-size:10px;margin-left:4px}
+button.edit-item{background:#356b58;padding:6px 7px;font-size:10px;margin-left:4px}
+.history .profit-editor{width:100%;min-width:0;padding:6px 3px;font-size:11px;text-align:center}
+.history .details{display:block;color:#9eabc0;font-size:9px;margin-top:4px;line-height:1.6}
+button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
+@media(max-width:380px){
+ main{padding:11px}
+ th,td{padding:7px 2px;font-size:10px}
+ button.remove{padding:6px 5px;font-size:10px}
+ .topline{gap:6px}.ratebox .rate-select{width:104px;min-width:104px;flex-basis:104px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="topline"><h1>فاکتور قطعات LG</h1><button id="clearInvoice" class="clear" type="button">پاک کردن کل فاکتور</button></div>
+<p>فهرست قطعات و قیمت پایه به‌صورت آنلاین از اطلاعات پارت بارگذاری می‌شود.</p>
+
+<div class="ratebox">
+  <div class="topline">
+    <label for="rate">درصد محاسبه کل فاکتور</label>
+    <select id="rate" class="rate-select" aria-label="درصد محاسبه">
+      <option value="0.40">۴۰٪</option>
+      <option value="0.45" selected>۴۵٪ (پیش‌فرض)</option>
+    </select>
+  </div>
+</div>
+
+<label for="part">جستجو و انتخاب قطعه</label>
+<div class="addrow">
+  <select id="part">
+    <option value="">در حال دریافت قطعات...</option>
+  </select>
+  <button id="add" type="button">افزودن +</button>
+</div>
+<div class="hint" id="stock">در حال اتصال به فایل آنلاین قطعات...</div>
+
+<section class="entry" id="entry" aria-live="polite">
+  <h2 id="entryTitle">ثبت قطعه در فاکتور</h2>
+  <div class="entry-grid">
+    <div>
+      <label for="qty">تعداد قطعه</label>
+      <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+    </div>
+    <div>
+      <label for="price">قیمت فروش (تومان)</label>
+      <input id="price" type="number" inputmode="numeric" min="1" step="1" placeholder="مبلغ را وارد کن" required>
+    </div>
+  </div>
+  <div class="error" id="error"></div>
+  <div class="entry-actions">
+    <button id="confirm" type="button">ثبت در فاکتور</button>
+    <button id="cancel" class="cancel" type="button">انصراف</button>
+  </div>
+</section>
+
+<table>
+  <thead><tr><th>قطعه</th><th>تعداد</th><th>قیمت فروش</th><th>ویرایش / حذف</th></tr></thead>
+  <tbody id="items"><tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr></tbody>
+</table>
+
+<section class="summary">
+  <div class="total grand"><b>سود شما</b><strong id="grand">۰ تومان</strong></div>
+  <div class="save-actions"><button id="saveCalculation" class="save" type="button">ذخیره این محاسبه</button></div>
+</section>
+
+<section class="history">
+  <div class="history-head"><h2>محاسبات ذخیره‌شده روی گوشی</h2><div class="history-tools"><button id="showAllParts" class="parts-list" type="button">لیست تمام قطعات</button><button id="clearHistory" class="clear" type="button">پاک کردن سوابق</button></div></div>
+  <table><thead><tr><th>تعداد قطعه</th><th>سود شما</th><th>عملیات</th></tr></thead>
+  <tbody id="historyItems"><tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr></tbody></table>
+</section>
+</main>
+<div id="clearHistoryDialog" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="clearHistoryTitle">
+ <div class="confirm-box">
+  <h2 id="clearHistoryTitle">پاک کردن همه سوابق؟</h2>
+  <p>با تأیید شما، تمام محاسبات ذخیره‌شده از حافظه این گوشی پاک می‌شوند. این کار قابل بازگشت نیست.</p>
+  <div class="confirm-actions">
+   <button id="confirmClearHistory" type="button" class="clear">تأیید می‌کنم، پاک شود</button>
+   <button id="cancelClearHistory" type="button" class="cancel">انصراف</button>
+  </div>
+ </div>
+</div>
+<div id="allPartsDialog" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="allPartsTitle">
+ <section class="parts-list-box">
+  <h2 id="allPartsTitle">لیست تمام قطعات ذخیره‌شده</h2>
+  <div id="allPartsSummary" class="parts-list-summary"></div>
+  <table><thead><tr><th>نام قطعه / کد</th><th>تعداد کل</th></tr></thead>
+   <tbody id="allPartsItems"><tr><td colspan="2" class="empty">هنوز قطعه‌ای در سوابق وجود ندارد.</td></tr></tbody>
+  </table>
+  <div class="parts-list-actions"><button id="closeAllParts" class="cancel" type="button">بستن</button></div>
+ </section>
+</div>
+<script>
+const PARTS_URLS=[
+ 'https://cdn.jsdelivr.net/gh/miladshirzad/Lgpartnumbermilad@main/parts.json',
+ 'https://raw.githubusercontent.com/miladshirzad/Lgpartnumbermilad/main/parts.json',
+ 'https://api.github.com/repos/miladshirzad/Lgpartnumbermilad/contents/parts.json'
+];
+const $=id=>document.getElementById(id);
+const select=$('part'), entry=$('entry'), tbody=$('items');
+let parts={}, invoice=[], pendingPart=null, editingItemIndex=null, editingHistoryIndex=null;
+const HISTORY_KEY='lg_invoice_calculation_history_v1';
+const DB_NAME='LGInvoicePhoneStorage';
+const DB_STORE='calculations';
+let calculationHistory=[];
+let historyDB=null;
+
+// فهرست پشتیبان از آخرین نسخه تأییدشده parts.json؛ تا دریافت آنلاین صفحه خالی نماند.
+const FALLBACK_PARTS = [
+ {"Part Number":"IRG5231PMF1","Part Name":"فیلتر یونیزه","قیمت":"۱۲۰۰","Sort Order":1},
+ {"Part Number":"IRG6410NGP1","Part Name":"محافظ 2خونه سوینگ","قیمت":"456","Sort Order":2},
+ {"Part Number":"IRG6410PS11","Part Name":"محافظ 4خونه","قیمت":"6677","Sort Order":3},
+ {"Part Number":"IRG5231JA01SR","Part Name":"فیلتر پشت","قیمت":"654334","Sort Order":4},
+ {"Part Number":"IRG5231JA07","Part Name":"فیلتر 3 مرحله ای","قیمت":"4400","Sort Order":5},
+ {"Part Number":"IRGFIRTBP50","Part Name":"قرص 50تایی","قیمت":"","Sort Order":6},
+ {"Part Number":"IRGCLRDSALT","Part Name":"نمک 2 کیلویی فینیش","قیمت":"Gggggg","Sort Order":7},
+ {"Part Number":"IRGCLENSHMP","Part Name":"جلادهنده","قیمت":"5","Sort Order":8},
+ {"Part Number":"IRGFNSHDODT","Part Name":"دستمال فری","قیمت":"","Sort Order":9},
+ {"Part Number":"IRGWMARIL15","Part Name":"خوشبو کننده لنور","قیمت":"","Sort Order":10},
+ {"Part Number":"IRGCLNRTL08","Part Name":"اسپری TV","قیمت":"","Sort Order":11},
+ {"Part Number":"IRGDEOREFFB","Part Name":"بوگیر","قیمت":"","Sort Order":12},
+ {"Part Number":"IRGMJU62005SR","Part Name":"شلنگ 6","قیمت":"","Sort Order":13},
+ {"Part Number":"IRGANTTVHN8","Part Name":"آنتن","قیمت":"۷۷۷۷۷۷۷۷۷۷۷۷۷۷","Sort Order":14},
+ {"Part Number":"IRGHDM144-1","Part Name":"کابل HDMI","قیمت":"","Sort Order":15},
+ {"Part Number":"IRG4933ED2A","Part Name":"بند درب ظرفشویی","قیمت":"","Sort Order":16},
+ {"Part Number":"IRGBSHGRMPDSR","Part Name":"پودر جرم گیر","قیمت":"","Sort Order":17},
+ {"Part Number":"IRG3052W050","Part Name":"عایق میکا","قیمت":"++++++++++","Sort Order":18},
+ {"Part Number":"IRGMICACUTS","Part Name":"عایق میکا برش خورده","قیمت":"","Sort Order":19},
+ {"Part Number":"الاداوو","Part Name":"ادددت","قیمت":"55555555555","Sort Order":20},
+ {"Part Number":"Hdhjd","Part Name":"Bxndndn","قیمت":"","Sort Order":21},
+ {"Part Number":"5۵۵۵۵۵","Part Name":"۵۵۵۵۵۵۶۶","قیمت":"","Sort Order":22},
+ {"Part Number":"1111111","Part Name":"2222222","قیمت":"","Sort Order":23},
+ {"Part Number":"X̌xxxxxxx","Part Name":"5555555","قیمت":"6000000","Sort Order":24}
+];
+
+const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const normalizeDigits=value=>String(value??'')
+ .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+ .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+ .replace(/٬/g,'').replace(/,/g,'').trim();
+
+function openHistoryDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('مرورگر از ذخیره‌سازی محلی پشتیبانی نمی‌کند'));return}
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id'});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('باز کردن حافظه گوشی ناموفق بود'));
+ });
+}
+function readAllFromDB(){
+ return new Promise((resolve,reject)=>{
+  const tx=historyDB.transaction(DB_STORE,'readonly');
+  const request=tx.objectStore(DB_STORE).getAll();
+  request.onsuccess=()=>resolve((request.result||[]).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))));
+  request.onerror=()=>reject(request.error);
+ });
+}
+function writeAllToDB(){
+ return new Promise((resolve,reject)=>{
+  const tx=historyDB.transaction(DB_STORE,'readwrite');
+  const store=tx.objectStore(DB_STORE);store.clear();
+  calculationHistory.forEach((record,index)=>store.put({...record,id:String(index)}));
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('نوشتن در حافظه گوشی ناموفق بود'));
+  tx.onabort=()=>reject(tx.error||new Error('ذخیره‌سازی لغو شد'));
+ });
+}
+async function initializeHistory(){
+ try{
+  historyDB=await openHistoryDB();
+  calculationHistory=await readAllFromDB();
+  if(!calculationHistory.length){
+   const old=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+   if(Array.isArray(old)&&old.length){calculationHistory=old;await writeAllToDB()}
+  }
+  try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(_){ }
+  $('stock').textContent=location.protocol==='file:'
+   ? 'حافظه مرورگر فعال است؛ اما چون فایل مستقیم از دانلودها باز شده، پایداری ذخیره در بعضی گوشی‌ها تضمین‌شده نیست.'
+   : 'سوابق در حافظه محلی همین مرورگر ذخیره می‌شوند.';
+ }catch(error){
+  console.warn('Phone storage unavailable; using browser storage fallback:',error);
+  try{const old=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');calculationHistory=Array.isArray(old)?old:[]}
+  catch(_){calculationHistory=[]}
+  $('stock').textContent='خطا در بازکردن حافظه دائمی: '+(error?.message||'نامشخص')+'؛ ذخیره سوابق ممکن است انجام نشود.';
+ }
+ renderHistory();
+}
+async function persistHistory(){
+ try{
+  if(historyDB){await writeAllToDB();return true}
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(calculationHistory));return true;
+ }catch(error){
+  console.warn('History could not be saved:',error);
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(calculationHistory));return true}catch(_){return false}
+ }
+}
+function calculateProfit(items,rate){
+ return items.reduce((sum,x)=>{
+  const purchase=x.purchasePrice===''?0:Number(x.purchasePrice)||0;
+  const n=((Number(x.price)-purchase-2500-1044)*.9*rate)+220;
+  return sum+n*Number(x.qty);
+ },0);
+}
+function renderAllPartsList(){
+ const totals=new Map();
+ calculationHistory.forEach(record=>{
+  (Array.isArray(record.items)?record.items:[]).forEach(item=>{
+   const code=String(item.code||'').trim();
+   const name=String(item.name||code||'قطعه بدون نام').trim();
+   const key=(code||name).toLocaleLowerCase();
+   if(!totals.has(key))totals.set(key,{name,code,qty:0});
+   const row=totals.get(key);
+   row.qty+=Number(item.qty)||0;
+   if(!row.name&&name)row.name=name;
+  });
+ });
+ const rows=[...totals.values()].sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ const body=$('allPartsItems');body.innerHTML='';
+ const totalQty=rows.reduce((sum,row)=>sum+row.qty,0);
+ $('allPartsSummary').textContent=`تعداد انواع قطعات: ${fmt(rows.length)} | مجموع تعداد همه قطعات: ${fmt(totalQty)} | بر اساس ${fmt(calculationHistory.length)} فاکتور ذخیره‌شده`;
+ if(!rows.length){body.innerHTML='<tr><td colspan="2" class="empty">هنوز قطعه‌ای در سوابق وجود ندارد.</td></tr>';return}
+ rows.forEach(row=>{
+  const tr=document.createElement('tr');
+  const nameCell=document.createElement('td');nameCell.textContent=row.name;
+  if(row.code&&row.code!==row.name){const code=document.createElement('span');code.className='details';code.textContent=row.code;nameCell.appendChild(code)}
+  const qtyCell=document.createElement('td');qtyCell.textContent=fmt(row.qty);
+  tr.append(nameCell,qtyCell);body.appendChild(tr);
+ });
+}
+
+function renderHistory(){
+ const historyBody=$('historyItems');historyBody.innerHTML='';
+ if(!calculationHistory.length){historyBody.innerHTML='<tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr>';return}
+ calculationHistory.forEach((record,index)=>{
+  const tr=document.createElement('tr');
+  const countCell=document.createElement('td');countCell.textContent=fmt(record.items.length)+' قطعه';
+  const dateText=document.createElement('span');dateText.className='details';
+  const savedDate=record.createdAt?new Date(record.createdAt):null;
+  dateText.textContent='تاریخ ثبت: '+(savedDate&&!Number.isNaN(savedDate.getTime())?new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(savedDate):'نامشخص');
+  countCell.appendChild(dateText);
+  const details=document.createElement('span');details.className='details';details.textContent=record.items.map(x=>x.name+' × '+fmt(x.qty)+' | '+fmt(x.price)+' تومان').join('، ');countCell.appendChild(details);
+  const profitCell=document.createElement('td');profitCell.textContent=fmt(record.profit)+' تومان';
+  const actionCell=document.createElement('td');
+  const edit=document.createElement('button');edit.type='button';edit.className='edit-history';edit.dataset.historyEdit=String(index);edit.textContent='ویرایش';
+  const del=document.createElement('button');del.type='button';del.className='delete-history';del.dataset.historyDelete=String(index);del.textContent='حذف';
+  actionCell.append(edit,del);
+  tr.append(countCell,profitCell,actionCell);historyBody.appendChild(tr);
+ });
+}
+function getField(obj,names){
+ const keys=Object.keys(obj||{});
+ for(const wanted of names){
+  const key=keys.find(k=>k.trim().toLowerCase()===wanted.toLowerCase());
+  if(key!==undefined && obj[key]!==null && obj[key]!==undefined && String(obj[key]).trim()!=='')return obj[key];
+ }
+ return '';
+}
+function unwrapParts(data){
+ if(Array.isArray(data))return data;
+ if(data&&typeof data==='object'){
+  for(const key of ['data','parts','records','items','results']){
+   if(Array.isArray(data[key]))return data[key];
+   if(data[key]&&typeof data[key]==='object'){
+    const nested=unwrapParts(data[key]);if(nested.length)return nested;
+   }
+  }
+ }
+ return [];
+}
+function renderPartOptions(rows, sourceLabel){
+ const sorted=[...rows].sort((a,b)=>{
+  const aa=Number(getField(a,['Sort Order','sort order','sortOrder']))||999999;
+  const bb=Number(getField(b,['Sort Order','sort order','sortOrder']))||999999;
+  return aa-bb;
+ });
+ const nextParts={};
+ const fragment=document.createDocumentFragment();
+ const placeholder=document.createElement('option');
+ placeholder.value='';placeholder.textContent='انتخاب قطعه...';fragment.appendChild(placeholder);
+ sorted.forEach((item,index)=>{
+  const code=String(getField(item,['Part Number','part_number','partNumber','کد قطعه','کد پارت','کد'])||'').trim();
+  const name=String(getField(item,['Part Name','part_name','partName','نام قطعه','نام'])||'').trim();
+  if(!code&&!name)return;
+  const id=String(index);
+  const rawPrice=normalizeDigits(getField(item,['قیمت','Price','part price','قیمت قطعه','قیمت فروش']));
+  const price=rawPrice!==''&&Number.isFinite(Number(rawPrice))&&Number(rawPrice)>0?Number(rawPrice):'';
+  nextParts[id]={id,name:name||code,code:code||name,purchasePrice:price};
+  const option=document.createElement('option');option.value=id;
+  option.textContent=(name?name+' — ':'')+(code||'بدون کد');fragment.appendChild(option);
+ });
+ const serviceGroup=document.createElement('optgroup');
+ serviceGroup.label='گزینه‌های اجرت (ثابت)';
+ [
+  {id:'service:collected',name:'اجرتهای گرفته شده',cls:'service-collected'},
+  {id:'service:own',name:'اجرت کارت گارانتی خود فروش',cls:'service-own'},
+  {id:'service:company',name:'اجرت کارت گارانتی شرکت فروش',cls:'service-company'}
+ ].forEach(item=>{
+  const option=document.createElement('option');option.value=item.id;
+  option.textContent=item.name;option.className='service-option '+item.cls;
+  serviceGroup.appendChild(option);
+ });
+ fragment.appendChild(serviceGroup);
+ if(!Object.keys(nextParts).length)throw new Error('ستون نام یا شماره قطعه پیدا نشد');
+ parts=nextParts;
+ select.replaceChildren(fragment);
+ select.disabled=false;$('add').disabled=false;
+ $('stock').textContent=`${fmt(Object.keys(parts).length)} قطعه ${sourceLabel}. قیمت‌های خرید از پارت LG خوانده می‌شوند و از قیمت فروش کسر خواهند شد.`;
+}
+async function loadParts(){
+ // نمایش فوری آخرین داده‌های معتبر؛ دریافت آنلاین در پس‌زمینه انجام می‌شود.
+ renderPartOptions(FALLBACK_PARTS,'قطعه از فهرست پشتیبان فوراً آماده است؛ در حال دریافت نسخه آنلاین...');
+ let lastError=null;
+ for(const url of PARTS_URLS){
+  try{
+   const response=await fetch(url+(url.includes('?')?'&':'?')+'v='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   let data=await response.json();
+   if(data&&data.encoding==='base64'&&data.content){
+    const binary=atob(data.content.replace(/\s/g,''));
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+    data=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+   }
+   const rows=unwrapParts(data);
+   if(!rows.length)throw new Error('آرایه قطعات پیدا نشد');
+   renderPartOptions(rows,'از JSON آنلاین به‌روزرسانی شد');
+   return;
+  }catch(error){lastError=error;console.warn('Parts source failed:',url,error)}
+ }
+ // در صورت قطع اینترنت، همان ۲۴ قطعه قابل انتخاب می‌مانند.
+ $('stock').textContent=`۲۴ قطعه نمایش داده شد؛ دریافت آنلاین ناموفق بود (${lastError?.message||'خطای اتصال'}). اطلاعات نمایش‌داده‌شده آخرین نسخه پشتیبان است.`;
+}
+
+select.addEventListener('change',()=>{
+ const p=parts[select.value];
+ if(select.value.startsWith('service:')){
+  $('stock').textContent='گزینه اجرت انتخاب شد؛ روش محاسبه آن در مرحله جداگانه تعریف می‌شود.';
+  return;
+ }
+ $('stock').textContent=p
+  ? 'قطعه انتخاب شد؛ قیمت فروش را وارد کن.'
+  : `${fmt(Object.keys(parts).length)} قطعه از فایل آنلاین بارگذاری شده است.`;
+});
+
+$('add').addEventListener('click',()=>{
+ if(select.value.startsWith('service:')){alert('گزینه‌های اجرت اضافه شده‌اند؛ فرمول محاسبه آن‌ها هنوز تعریف نشده است.');return}
+ const p=parts[select.value];
+ if(!p){alert('ابتدا یک قطعه انتخاب کن.');return}
+ if(invoice.some(x=>x.code===p.code)){alert('این قطعه قبلاً به فاکتور اضافه شده است.');return}
+ pendingPart={...p};editingItemIndex=null;
+ $('entryTitle').textContent=`ثبت ${p.name} در فاکتور`;
+ $('qty').value='1';
+ $('price').value='';
+ $('error').textContent='';
+ entry.classList.add('open');
+ $('price').focus();
+});
+
+$('cancel').addEventListener('click',closeEntry);
+function closeEntry(){entry.classList.remove('open');pendingPart=null;editingItemIndex=null;$('confirm').textContent='ثبت در فاکتور'}
+
+$('confirm').addEventListener('click',()=>{
+ if(!pendingPart)return;
+ const qtyRaw=normalizeDigits($('qty').value), priceRaw=normalizeDigits($('price').value);
+ const qty=Number(qtyRaw),price=Number(priceRaw);
+ if(qtyRaw===''||!Number.isInteger(qty)||qty<1){
+  $('error').textContent='تعداد باید حداقل ۱ باشد و صفر قابل قبول نیست.';return;
+ }
+ if(priceRaw===''||!Number.isFinite(price)||price<=0){
+  $('error').textContent='وارد کردن قیمت معتبر و بیشتر از صفر الزامی است.';return;
+ }
+ if(editingItemIndex!==null){invoice[editingItemIndex]={...invoice[editingItemIndex],qty,price};}
+ else{invoice.push({...pendingPart,qty,price});}
+ render();closeEntry();select.value='';
+ $('stock').textContent='قطعه با موفقیت به فاکتور اضافه شد.';
+});
+
+function render(){
+ tbody.innerHTML='';
+ if(!invoice.length){
+  tbody.innerHTML='<tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr>';
+  updateTotals();return;
+ }
+ invoice.forEach((x,i)=>{
+  const tr=document.createElement('tr');
+  const partCell=document.createElement('td');
+  partCell.append(document.createTextNode(x.name));
+  const br=document.createElement('br');
+  const code=document.createElement('span');
+  code.className='code';code.textContent=x.code;
+  partCell.append(br,code);
+  const qtyCell=document.createElement('td');qtyCell.textContent=fmt(x.qty);
+  const priceCell=document.createElement('td');priceCell.textContent=fmt(x.price)+' تومان';
+  const removeCell=document.createElement('td');
+  const editButton=document.createElement('button');editButton.className='edit-item';editButton.dataset.itemEdit=String(i);editButton.type='button';editButton.textContent='ویرایش';
+  const removeButton=document.createElement('button');
+  removeButton.className='remove';removeButton.dataset.remove=String(i);
+  removeButton.type='button';removeButton.textContent='حذف';
+  removeCell.append(editButton,removeButton);
+  tr.append(partCell,qtyCell,priceCell,removeCell);
+  tbody.appendChild(tr);
+ });
+ updateTotals();
+}
+
+tbody.addEventListener('click',e=>{
+ if(e.target.dataset.remove!==undefined){invoice.splice(Number(e.target.dataset.remove),1);render();return}
+ if(e.target.dataset.itemEdit!==undefined){
+  const index=Number(e.target.dataset.itemEdit),item=invoice[index];
+  editingItemIndex=index;pendingPart={id:item.id,name:item.name,code:item.code,purchasePrice:item.purchasePrice};
+  $('entryTitle').textContent=`ویرایش ${item.name}`;$('qty').value=String(item.qty);$('price').value=String(item.price);$('error').textContent='';
+  $('confirm').textContent='ثبت ویرایش قطعه';entry.classList.add('open');entry.scrollIntoView({behavior:'smooth',block:'center'});$('price').focus();
+ }
+});
+$('rate').addEventListener('change',updateTotals);
+
+$('clearInvoice').addEventListener('click',()=>{
+ // پاک‌سازی مستقیم و بدون وابستگی به پنجره تأیید مرورگر
+ invoice.length=0;
+ pendingPart=null;editingItemIndex=null;editingHistoryIndex=null;$('saveCalculation').textContent='ذخیره این محاسبه';
+ entry.classList.remove('open');
+ select.selectedIndex=0;
+ $('qty').value='1';
+ $('price').value='';
+ $('error').textContent='';
+ $('rate').value='0.45';
+ tbody.innerHTML='<tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr>';
+ updateTotals();
+ $('stock').textContent='فاکتور کاملاً پاک شد؛ آماده محاسبه جدید هستی.';
+});
+
+function updateTotals(){
+ let sumN=0;
+ const rate=Number($('rate').value);
+ invoice.forEach(x=>{
+  const purchase=x.purchasePrice===''?0:x.purchasePrice;
+  const n=((x.price-purchase-2500-1044)*.9*rate)+220;
+  sumN+=n*x.qty;
+ });
+ $('grand').textContent=fmt(sumN)+' تومان';
+}
+
+$('saveCalculation').addEventListener('click',async()=>{
+ if(!invoice.length){$('stock').textContent='ابتدا حداقل یک قطعه به فاکتور اضافه کن.';return}
+ const rate=Number($('rate').value),snapshot=invoice.map(x=>({...x}));
+ const profit=calculateProfit(snapshot,rate);
+ if(editingHistoryIndex!==null){
+  const record=calculationHistory[editingHistoryIndex];
+  const old={items:record.items,rate:record.rate,profit:record.profit};
+  record.items=snapshot;record.rate=rate;record.profit=profit;
+  if(!(await persistHistory())){Object.assign(record,old);$('stock').textContent='ذخیره تغییرات انجام نشد؛ حافظه گوشی در دسترس نیست.';return}
+  $('stock').textContent='جزئیات سابقه با موفقیت به‌روزرسانی شد.';
+ }else{
+  calculationHistory.unshift({createdAt:new Date().toISOString(),rate,profit,items:snapshot});
+  if(calculationHistory.length>100)calculationHistory=calculationHistory.slice(0,100);
+  if(!(await persistHistory())){calculationHistory.shift();$('stock').textContent='ذخیره‌سازی انجام نشد؛ حافظه گوشی در دسترس نیست.';return}
+  $('stock').textContent='محاسبه ذخیره شد و فاکتور فعلی خالی شد.';
+ }
+ renderHistory();
+ invoice.length=0;pendingPart=null;editingItemIndex=null;editingHistoryIndex=null;entry.classList.remove('open');select.selectedIndex=0;
+ $('qty').value='1';$('price').value='';$('error').textContent='';$('confirm').textContent='ثبت در فاکتور';
+ $('saveCalculation').textContent='ذخیره این محاسبه';render();
+});
+$('historyItems').addEventListener('click',async e=>{
+ const target=e.target;
+ if(target.dataset.historyDelete!==undefined){
+  const index=Number(target.dataset.historyDelete);
+  if(editingHistoryIndex===index){editingHistoryIndex=null;$('saveCalculation').textContent='ذخیره این محاسبه'}
+  calculationHistory.splice(index,1);await persistHistory();renderHistory();return;
+ }
+ if(target.dataset.historyEdit!==undefined){
+  const index=Number(target.dataset.historyEdit),record=calculationHistory[index];
+  // سابقه انتخاب‌شده به محاسبه‌گر بالای صفحه منتقل می‌شود تا جزئیات همان‌جا قابل ویرایش باشد.
+  editingHistoryIndex=index;invoice=record.items.map(x=>({...x}));$('rate').value=String(record.rate??0.45);
+  render();$('saveCalculation').textContent='ثبت تغییرات سابقه ذخیره‌شده';
+  $('stock').textContent='جزئیات سابقه به محاسبه‌گر منتقل شد؛ تعداد یا قیمت هر قطعه را با دکمه «ویرایش» تغییر بده و در پایان ثبت تغییرات را بزن.';
+  entry.classList.remove('open');pendingPart=null;editingItemIndex=null;$('confirm').textContent='ثبت در فاکتور';
+  $('rate').scrollIntoView({behavior:'smooth',block:'center'});
+ }
+});
+const allPartsDialog=$('allPartsDialog');
+$('showAllParts').addEventListener('click',()=>{
+ renderAllPartsList();
+ allPartsDialog.classList.add('open');
+});
+$('closeAllParts').addEventListener('click',()=>allPartsDialog.classList.remove('open'));
+allPartsDialog.addEventListener('click',e=>{if(e.target===allPartsDialog)allPartsDialog.classList.remove('open')});
+
+const clearDialog=$('clearHistoryDialog');
+$('clearHistory').addEventListener('click',()=>{
+ if(!calculationHistory.length){$('stock').textContent='سابقه‌ای برای پاک کردن وجود ندارد.';return}
+ clearDialog.classList.add('open');
+});
+$('cancelClearHistory').addEventListener('click',()=>clearDialog.classList.remove('open'));
+$('confirmClearHistory').addEventListener('click',async()=>{
+ const previous=[...calculationHistory];
+ calculationHistory=[];
+ if(!(await persistHistory())){
+  calculationHistory=previous;renderHistory();
+  $('stock').textContent='پاک‌کردن انجام نشد؛ حافظه گوشی در دسترس نیست.';
+ }else{
+  renderHistory();editingHistoryIndex=null;$('saveCalculation').textContent='ذخیره این محاسبه';invoice=[];render();
+  $('stock').textContent='تمام سوابق محاسبات از حافظه گوشی پاک شد.';
+ }
+ clearDialog.classList.remove('open');
+});
+clearDialog.addEventListener('click',e=>{if(e.target===clearDialog)clearDialog.classList.remove('open')});
+initializeHistory();
+loadParts();
+</script>
+</body>
+</html>
