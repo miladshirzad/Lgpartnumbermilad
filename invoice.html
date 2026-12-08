@@ -45,6 +45,9 @@ button.cancel{background:#344158}
 .entry-actions button{flex:1}
 .error{color:#ff9eaa;font-size:11px;min-height:17px;margin-top:7px}
 table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:13px;font-size:11px}
+.customer-field{width:43%;min-width:145px;margin:10px 0 0 auto}
+.customer-field label{font-size:10px;margin:0 0 5px}
+.customer-field input{padding:8px;font-size:11px}
 th,td{padding:8px 4px;border-bottom:1px solid #344158;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
 th{color:#aebbd0;font-weight:normal;font-size:10px}
 th:first-child,td:first-child{text-align:right;width:43%}
@@ -133,6 +136,8 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
   </div>
 </section>
 
+<div class="customer-field"><label for="customerName">نام مشتری (اختیاری)</label><input id="customerName" type="text" maxlength="100" placeholder="نام مشتری را وارد کن"></div>
+
 <table>
   <thead><tr><th>قطعه</th><th>تعداد</th><th>قیمت فروش</th><th>ویرایش / حذف</th></tr></thead>
   <tbody id="items"><tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr></tbody>
@@ -140,7 +145,7 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 
 <section class="summary">
   <div class="total grand"><b>سود شما</b><strong id="grand">۰ تومان</strong></div>
-  <div class="save-actions"><label for="customerName">نام مشتری (اختیاری)</label><input id="customerName" type="text" maxlength="100" placeholder="نام مشتری را وارد کن"><button id="saveCalculation" class="save" type="button" disabled style="margin-top:9px">ذخیره این محاسبه</button></div>
+  <div class="save-actions"><button id="saveCalculation" class="save" type="button" disabled>ذخیره این محاسبه</button></div>
 </section>
 
 <section class="history">
