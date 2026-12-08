@@ -70,6 +70,8 @@ button.parts-list{background:#365d91;padding:8px 10px}
 .parts-list-box th:last-child,.parts-list-box td:last-child{width:40%}
 .parts-list-actions{display:flex;justify-content:flex-end;margin-top:12px}
 .history h2{font-size:14px;margin:0}
+.history-total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;padding:11px 12px;border-radius:9px;background:#142e36;border:1px solid #28616a;font-size:12px}
+.history-total strong{font-size:15px;color:#6ee7c2;white-space:nowrap}
 .history table{margin-top:8px}
 .history th:first-child,.history td:first-child{width:48%}
 .history th:nth-child(2),.history td:nth-child(2){width:25%}
@@ -143,6 +145,7 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 
 <section class="history">
   <div class="history-head"><h2>محاسبات ذخیره‌شده روی گوشی</h2><div class="history-tools"><button id="showAllParts" class="parts-list" type="button">لیست تمام قطعات</button><button id="clearHistory" class="clear" type="button">پاک کردن سوابق</button></div></div>
+  <div class="history-total"><b>جمع کل سود سوابق</b><strong id="historyTotalProfit">۰ تومان</strong></div>
   <table><thead><tr><th>تعداد قطعه</th><th>سود شما</th><th>عملیات</th></tr></thead>
   <tbody id="historyItems"><tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr></tbody></table>
 </section>
@@ -313,6 +316,8 @@ function renderAllPartsList(){
 
 function renderHistory(){
  const historyBody=$('historyItems');historyBody.innerHTML='';
+ const totalProfit=calculationHistory.reduce((sum,record)=>sum+(Number(record.profit)||0),0);
+ $('historyTotalProfit').textContent=fmt(totalProfit)+' تومان';
  if(!calculationHistory.length){historyBody.innerHTML='<tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr>';return}
  calculationHistory.forEach((record,index)=>{
   const tr=document.createElement('tr');
