@@ -45,9 +45,11 @@ button.cancel{background:#344158}
 .entry-actions button{flex:1}
 .error{color:#ff9eaa;font-size:11px;min-height:17px;margin-top:7px}
 table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:13px;font-size:11px}
-.customer-field{width:43%;min-width:145px;margin:10px 0 0 auto}
-.customer-field label{font-size:10px;margin:0 0 5px}
-.customer-field input{padding:8px;font-size:11px}
+.invoice-lines-card{margin-top:10px;padding:9px 10px 5px;border:1px solid #344b60;border-radius:11px;background:#192538}
+.customer-field{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;width:100%;margin:0}
+.customer-field label{font-size:10px;margin:0;white-space:nowrap}
+.customer-field input{padding:7px 9px;font-size:11px}
+.invoice-lines-card table{margin-top:7px}
 th,td{padding:8px 4px;border-bottom:1px solid #344158;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
 th{color:#aebbd0;font-weight:normal;font-size:10px}
 th:first-child,td:first-child{text-align:right;width:43%}
@@ -83,6 +85,8 @@ button.edit-history{background:#356b58;padding:6px 7px;font-size:10px;margin-lef
 button.edit-item{background:#356b58;padding:6px 7px;font-size:10px;margin-left:4px}
 .history .profit-editor{width:100%;min-width:0;padding:6px 3px;font-size:11px;text-align:center}
 .history .details{display:block;color:#9eabc0;font-size:9px;margin-top:4px;line-height:1.6}
+.history .history-date{display:block;color:#f0f3fa;font-size:12px;font-weight:bold;line-height:1.7;margin-bottom:2px}
+.history .history-customer{display:block;color:#c5d0df;font-size:10px;line-height:1.6}
 button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 @media(max-width:380px){
  main{padding:11px}
@@ -136,12 +140,13 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
   </div>
 </section>
 
-<div class="customer-field"><label for="customerName">نام مشتری (اختیاری)</label><input id="customerName" type="text" maxlength="100" placeholder="نام مشتری را وارد کن"></div>
-
-<table>
-  <thead><tr><th>قطعه</th><th>تعداد</th><th>قیمت فروش</th><th>ویرایش / حذف</th></tr></thead>
-  <tbody id="items"><tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr></tbody>
-</table>
+<section class="invoice-lines-card">
+  <div class="customer-field"><label for="customerName">نام مشتری (اختیاری)</label><input id="customerName" type="text" maxlength="100" placeholder="نام مشتری را وارد کن"></div>
+  <table>
+    <thead><tr><th>قطعه</th><th>تعداد</th><th>قیمت فروش</th><th>ویرایش / حذف</th></tr></thead>
+    <tbody id="items"><tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr></tbody>
+  </table>
+</section>
 
 <section class="summary">
   <div class="total grand"><b>سود شما</b><strong id="grand">۰ تومان</strong></div>
@@ -327,12 +332,13 @@ function renderHistory(){
  if(!calculationHistory.length){historyBody.innerHTML='<tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr>';return}
  calculationHistory.forEach((record,index)=>{
   const tr=document.createElement('tr');
-  const countCell=document.createElement('td');countCell.textContent=fmt(record.items.length)+' قطعه';
-  const customerText=document.createElement('span');customerText.className='details';customerText.textContent=record.customerName?'مشتری: '+record.customerName:'نام مشتری ثبت نشده';countCell.appendChild(customerText);
-  const dateText=document.createElement('span');dateText.className='details';
+  const countCell=document.createElement('td');
   const savedDate=record.createdAt?new Date(record.createdAt):null;
-  dateText.textContent='تاریخ ثبت: '+(savedDate&&!Number.isNaN(savedDate.getTime())?new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(savedDate):'نامشخص');
+  const dateText=document.createElement('span');dateText.className='history-date';
+  dateText.textContent=savedDate&&!Number.isNaN(savedDate.getTime())?new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(savedDate):'تاریخ نامشخص';
   countCell.appendChild(dateText);
+  const customerText=document.createElement('span');customerText.className='history-customer';customerText.textContent=record.customerName?'مشتری: '+record.customerName:'نام مشتری ثبت نشده';countCell.appendChild(customerText);
+  const countText=document.createElement('span');countText.className='details';countText.textContent='تعداد: '+fmt(record.items.length)+' قطعه';countCell.appendChild(countText);
   const details=document.createElement('span');details.className='details';details.textContent=record.items.map(x=>x.name+' × '+fmt(x.qty)+' | '+fmt(x.price)+' تومان').join('، ');countCell.appendChild(details);
   const profitCell=document.createElement('td');profitCell.textContent=fmt(record.profit)+' تومان';
   const actionCell=document.createElement('td');
