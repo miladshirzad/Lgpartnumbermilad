@@ -156,6 +156,12 @@ header h1 {
 }
 
 /* محتوای سایت */
+/* لینک ورود به محاسبه‌گر فاکتور */
+.invoice-entry-wrap{display:flex;justify-content:flex-start;direction:ltr;margin:0 0 10px}
+.invoice-entry-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:1px solid #e3d8c8;border-radius:8px;background:#eee7d9;color:#514638;text-decoration:none;font-family:Tahoma,Arial,sans-serif;font-size:11px;font-weight:bold}
+.invoice-entry-link:active{background:#e2d7c5}
+
+
 .container {
     width: 100%;
     max-width: 850px;
@@ -522,6 +528,8 @@ footer {
     </header>
 
     <main class="container" id="dataArea">
+
+        <div class="invoice-entry-wrap"><a id="invoiceEntryLink" class="invoice-entry-link" href="invoice.html">فاکتور قطعات</a></div>
 
         <!-- جست‌وجو فقط بر اساس نام قطعه -->
         <input
