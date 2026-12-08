@@ -70,8 +70,8 @@ button.parts-list{background:#365d91;padding:8px 10px}
 .parts-list-box th:last-child,.parts-list-box td:last-child{width:40%}
 .parts-list-actions{display:flex;justify-content:flex-end;margin-top:12px}
 .history h2{font-size:14px;margin:0}
-.history-total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:11px;padding:11px 12px;border-radius:9px;background:#142e36;border:1px solid #28616a;font-size:12px}
-.history-total strong{font-size:15px;color:#6ee7c2;white-space:nowrap}
+.history-total{display:inline-flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding:5px 8px;border-radius:8px;background:#142e36;border:1px solid #28616a;font-size:10px;max-width:100%}
+.history-total strong{font-size:12px;color:#6ee7c2;white-space:nowrap}
 .history table{margin-top:8px}
 .history th:first-child,.history td:first-child{width:48%}
 .history th:nth-child(2),.history td:nth-child(2){width:25%}
@@ -140,11 +140,11 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
 
 <section class="summary">
   <div class="total grand"><b>سود شما</b><strong id="grand">۰ تومان</strong></div>
-  <div class="save-actions"><button id="saveCalculation" class="save" type="button" disabled>ذخیره این محاسبه</button></div>
+  <div class="save-actions"><label for="customerName">نام مشتری (اختیاری)</label><input id="customerName" type="text" maxlength="100" placeholder="نام مشتری را وارد کن"><button id="saveCalculation" class="save" type="button" disabled style="margin-top:9px">ذخیره این محاسبه</button></div>
 </section>
 
 <section class="history">
-  <div class="history-head"><h2>محاسبات ذخیره‌شده روی گوشی</h2><div class="history-tools"><button id="showAllParts" class="parts-list" type="button">لیست تمام قطعات</button><button id="clearHistory" class="clear" type="button">پاک کردن سوابق</button></div></div>
+  <div class="history-head"><h2>محاسبات ذخیره‌شده روی گوشی</h2><div class="history-tools"><button id="exportExcel" type="button">خروجی اکسل</button><button id="showAllParts" class="parts-list" type="button">لیست تمام قطعات</button><button id="clearHistory" class="clear" type="button">پاک کردن سوابق</button></div></div>
   <div class="history-total"><b>جمع کل سود سوابق</b><strong id="historyTotalProfit">۰ تومان</strong></div>
   <table><thead><tr><th>تعداد قطعه</th><th>سود شما</th><th>عملیات</th></tr></thead>
   <tbody id="historyItems"><tr><td colspan="3" class="empty">هنوز محاسبه‌ای ذخیره نشده است.</td></tr></tbody></table>
@@ -170,6 +170,7 @@ button.delete-history{background:#743c4a;padding:6px 7px;font-size:10px}
   <div class="parts-list-actions"><button id="closeAllParts" class="cancel" type="button">بستن</button></div>
  </section>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const PARTS_URLS=[
  'https://cdn.jsdelivr.net/gh/miladshirzad/Lgpartnumbermilad@main/parts.json',
@@ -322,6 +323,7 @@ function renderHistory(){
  calculationHistory.forEach((record,index)=>{
   const tr=document.createElement('tr');
   const countCell=document.createElement('td');countCell.textContent=fmt(record.items.length)+' قطعه';
+  const customerText=document.createElement('span');customerText.className='details';customerText.textContent=record.customerName?'مشتری: '+record.customerName:'نام مشتری ثبت نشده';countCell.appendChild(customerText);
   const dateText=document.createElement('span');dateText.className='details';
   const savedDate=record.createdAt?new Date(record.createdAt):null;
   dateText.textContent='تاریخ ثبت: '+(savedDate&&!Number.isNaN(savedDate.getTime())?new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(savedDate):'نامشخص');
@@ -510,7 +512,7 @@ $('clearInvoice').addEventListener('click',()=>{
  $('qty').value='1';
  $('price').value='';
  $('error').textContent='';
- $('rate').value='0.45';
+ $('rate').value='0.45';$('customerName').value='';
  tbody.innerHTML='<tr><td colspan="4" class="empty">هنوز قطعه‌ای اضافه نشده است.</td></tr>';
  updateTotals();
  $('stock').textContent='فاکتور کاملاً پاک شد؛ آماده محاسبه جدید هستی.';
@@ -530,21 +532,21 @@ function updateTotals(){
 $('saveCalculation').addEventListener('click',async()=>{
  if(!invoice.length){$('stock').textContent='ابتدا حداقل یک قطعه به فاکتور اضافه کن.';return}
  const rate=Number($('rate').value),snapshot=invoice.map(x=>({...x}));
- const profit=calculateProfit(snapshot,rate);
+ const profit=calculateProfit(snapshot,rate),customerName=$('customerName').value.trim();
  if(editingHistoryIndex!==null){
   const record=calculationHistory[editingHistoryIndex];
-  const old={items:record.items,rate:record.rate,profit:record.profit};
-  record.items=snapshot;record.rate=rate;record.profit=profit;
+  const old={items:record.items,rate:record.rate,profit:record.profit,customerName:record.customerName};
+  record.items=snapshot;record.rate=rate;record.profit=profit;record.customerName=customerName;
   if(!(await persistHistory())){Object.assign(record,old);$('stock').textContent='ذخیره تغییرات انجام نشد؛ حافظه گوشی در دسترس نیست.';return}
   $('stock').textContent='جزئیات سابقه با موفقیت به‌روزرسانی شد.';
  }else{
-  calculationHistory.unshift({createdAt:new Date().toISOString(),rate,profit,items:snapshot});
+  calculationHistory.unshift({createdAt:new Date().toISOString(),rate,profit,customerName,items:snapshot});
   if(calculationHistory.length>100)calculationHistory=calculationHistory.slice(0,100);
   if(!(await persistHistory())){calculationHistory.shift();$('stock').textContent='ذخیره‌سازی انجام نشد؛ حافظه گوشی در دسترس نیست.';return}
   $('stock').textContent='محاسبه ذخیره شد و فاکتور فعلی خالی شد.';
  }
  renderHistory();
- invoice.length=0;pendingPart=null;editingItemIndex=null;editingHistoryIndex=null;entry.classList.remove('open');select.selectedIndex=0;
+ invoice.length=0;pendingPart=null;editingItemIndex=null;editingHistoryIndex=null;entry.classList.remove('open');select.selectedIndex=0;$('customerName').value='';
  $('qty').value='1';$('price').value='';$('error').textContent='';$('confirm').textContent='ثبت در فاکتور';
  $('saveCalculation').textContent='ذخیره این محاسبه';render();
 });
@@ -558,13 +560,44 @@ $('historyItems').addEventListener('click',async e=>{
  if(target.dataset.historyEdit!==undefined){
   const index=Number(target.dataset.historyEdit),record=calculationHistory[index];
   // سابقه انتخاب‌شده به محاسبه‌گر بالای صفحه منتقل می‌شود تا جزئیات همان‌جا قابل ویرایش باشد.
-  editingHistoryIndex=index;invoice=record.items.map(x=>({...x}));$('rate').value=String(record.rate??0.45);
+  editingHistoryIndex=index;invoice=record.items.map(x=>({...x}));$('rate').value=String(record.rate??0.45);$('customerName').value=record.customerName||'';
   render();$('saveCalculation').textContent='ثبت تغییرات سابقه ذخیره‌شده';
   $('stock').textContent='جزئیات سابقه به محاسبه‌گر منتقل شد؛ تعداد یا قیمت هر قطعه را با دکمه «ویرایش» تغییر بده و در پایان ثبت تغییرات را بزن.';
   entry.classList.remove('open');pendingPart=null;editingItemIndex=null;$('confirm').textContent='ثبت در فاکتور';
   $('rate').scrollIntoView({behavior:'smooth',block:'center'});
  }
 });
+
+$('exportExcel').addEventListener('click',()=>{
+ if(!calculationHistory.length){$('stock').textContent='هیچ سابقه‌ای برای خروجی گرفتن وجود ندارد.';return}
+ if(!window.XLSX){$('stock').textContent='کتابخانه ساخت فایل اکسل بارگذاری نشده؛ اتصال اینترنت را بررسی کن.';return}
+ const summary=[['ردیف','نام مشتری','تاریخ ثبت','تعداد کل قطعات','درصد محاسبه','سود شما (تومان)']];
+ const details=[['ردیف فاکتور','نام مشتری','تاریخ ثبت','نام قطعه','کد قطعه','تعداد','قیمت فروش (تومان)','قیمت خرید مبنا','سود ردیف (تومان)','درصد محاسبه']];
+ calculationHistory.forEach((record,index)=>{
+  const d=record.createdAt?new Date(record.createdAt):null;
+  const dateText=d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'نامشخص';
+  const customer=record.customerName||'';
+  const items=Array.isArray(record.items)?record.items:[];
+  summary.push([index+1,customer,dateText,items.reduce((s,x)=>s+(Number(x.qty)||0),0),(Number(record.rate)||0)*100,Number(record.profit)||0]);
+  items.forEach(item=>{
+   const purchase=item.purchasePrice===''?'':Number(item.purchasePrice);
+   const rate=Number(record.rate)||0;
+   const lineProfit=((Number(item.price)-(purchase===''?0:purchase)-2500-1044)*.9*rate+220)*(Number(item.qty)||0);
+   details.push([index+1,customer,dateText,item.name||'',item.code||'',Number(item.qty)||0,Number(item.price)||0,purchase,lineProfit,rate*100]);
+  });
+ });
+ const wb=XLSX.utils.book_new();
+ const ws1=XLSX.utils.aoa_to_sheet(summary);
+ const ws2=XLSX.utils.aoa_to_sheet(details);
+ ws1['!cols']=[{wch:8},{wch:24},{wch:16},{wch:16},{wch:14},{wch:22}];
+ ws2['!cols']=[{wch:12},{wch:22},{wch:16},{wch:28},{wch:22},{wch:10},{wch:20},{wch:18},{wch:20},{wch:14}];
+ XLSX.utils.book_append_sheet(wb,ws1,'خلاصه فاکتورها');
+ XLSX.utils.book_append_sheet(wb,ws2,'ریز قطعات');
+ const stamp=new Date().toISOString().slice(0,10);
+ XLSX.writeFile(wb,'LG-Parts-History-'+stamp+'.xlsx');
+ $('stock').textContent='فایل اکسل تمام سوابق آماده و دانلود شد؛ اطلاعات داخل حافظه گوشی دست‌نخورده باقی ماند.';
+});
+
 const allPartsDialog=$('allPartsDialog');
 $('showAllParts').addEventListener('click',()=>{
  renderAllPartsList();
